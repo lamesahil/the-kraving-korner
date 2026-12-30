@@ -1,0 +1,210 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #F8F8F6;
+    color: #111111;
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F8F8F6;
+    color: #111111;
+    margin: 0;
+  }
+}
+
+.zine-divider {
+  border-color: #111111;
+}
+
+.pixel-heading {
+  font-family: 'Silkscreen', monospace;
+  letter-spacing: -0.02em;
+}
+
+/* Interactive Kitchen Hero Micro-Animations */
+@keyframes kh-pendulum {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(10deg); }
+  45% { transform: rotate(-7.5deg); }
+  68% { transform: rotate(4.5deg); }
+  85% { transform: rotate(-2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes kh-lid-rattle {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-1px, -7px) rotate(-3deg); }
+  30% { transform: translate(1px, -4px) rotate(3deg); }
+  45% { transform: translate(-1px, -8px) rotate(-2.5deg); }
+  65% { transform: translate(1px, -3px) rotate(2deg); }
+  82% { transform: translate(0, -1px) rotate(-1deg); }
+}
+
+@keyframes kh-steam-burst {
+  0% { opacity: 0; transform: translateY(4px) scale(0.75); }
+  22% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-28px) scale(1.45); }
+}
+
+@keyframes kh-leaf-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  55% { transform: rotate(4deg); }
+  80% { transform: rotate(-2deg); }
+}
+
+@keyframes kh-chop-knife {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  28% { transform: rotate(-18deg) translateY(-10px); }
+  52% { transform: rotate(2deg) translateY(0); }
+  72% { transform: rotate(-12deg) translateY(-6px); }
+  90% { transform: rotate(0deg) translateY(0); }
+}
+
+@keyframes kh-veggie-hop {
+  0%, 100% { transform: translateY(0); }
+  32% { transform: translateY(-7px); }
+  55% { transform: translateY(0); }
+  76% { transform: translateY(-4px); }
+}
+
+@keyframes kh-bowl-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-8px) scale(1.06); }
+  55% { transform: translateY(0) scale(0.98); }
+  78% { transform: translateY(-3px) scale(1.02); }
+}
+
+@keyframes kh-utensil-wiggle {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20% { transform: rotate(-6deg) translateY(-6px); }
+  45% { transform: rotate(5deg) translateY(-3px); }
+  70% { transform: rotate(-3deg) translateY(-2px); }
+}
+
+@keyframes kh-stack-wobble {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  20% { transform: rotate(-3.5deg) translateX(-3px); }
+  45% { transform: rotate(3deg) translateX(3px); }
+  70% { transform: rotate(-1.5deg) translateX(-1px); }
+}
+
+@keyframes kh-spatula-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-22deg); }
+  45% { transform: rotate(12deg); }
+  68% { transform: rotate(-18deg); }
+  86% { transform: rotate(6deg); }
+}
+
+@keyframes kh-speech-in {
+  0% { opacity: 0; transform: translateY(6px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.kh-pendulum { animation: kh-pendulum 1s cubic-bezier(0.22, 1, 0.36, 1); }
+.kh-lid-rattle { animation: kh-lid-rattle 1.15s ease-in-out; }
+.kh-steam-burst { animation: kh-steam-burst 1.25s ease-out forwards; }
+.kh-leaf-sway { animation: kh-leaf-sway 0.9s ease-in-out; }
+.kh-chop-knife { animation: kh-chop-knife 0.55s ease-in-out; }
+.kh-veggie-hop { animation: kh-veggie-hop 0.55s ease-out; }
+.kh-bowl-bounce { animation: kh-bowl-bounce 0.5s ease-out; }
+.kh-utensil-wiggle { animation: kh-utensil-wiggle 0.55s ease-in-out; }
+.kh-stack-wobble { animation: kh-stack-wobble 0.6s ease-in-out; }
+.kh-spatula-wave { animation: kh-spatula-wave 0.75s ease-in-out; }
+.kh-speech-in { animation: kh-speech-in 0.2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-pendulum,
+  .kh-lid-rattle,
+  .kh-steam-burst,
+  .kh-leaf-sway,
+  .kh-chop-knife,
+  .kh-veggie-hop,
+  .kh-bowl-bounce,
+  .kh-utensil-wiggle,
+  .kh-stack-wobble,
+  .kh-spatula-wave,
+  .kh-speech-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Clean Single-Sheet Recipe Print View */
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+
+  header,
+  footer,
+  #comments,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-recipe-sheet {
+    border: none !important;
+  }
+
+  .print-two-col {
+    display: grid !important;
+    grid-template-columns: 5fr 7fr !important;
+    gap: 16px !important;
+    border-bottom: 1px solid #000000 !important;
+    padding: 10px 0 !important;
+  }
+
+  .print-two-col > div {
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .print-ingredient-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .print-ingredient-img {
+    max-width: 60px !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  .print-main-photo {
+    max-width: 220px !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  .print-steps-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px 18px !important;
+  }
+
+  .print-step-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
