@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children, gsiStatus = 'ready' }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
@@ -56,6 +56,7 @@ export function AuthProvider({ children }) {
     authError,
     setAuthError,
     googleConfigured: Boolean(GOOGLE_CLIENT_ID),
+    gsiStatus: GOOGLE_CLIENT_ID ? gsiStatus : 'unconfigured',
     signIn,
     signOut,
     refreshUser,

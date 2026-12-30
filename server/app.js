@@ -19,11 +19,21 @@ const app = express();
 // Trust first proxy (Vercel / reverse proxies) so rate limiting uses real client IP
 app.set('trust proxy', 1);
 
-// Security headers (COOP allows Google Sign-In popup communication)
+// Security headers (COOP & CSP allow Google Sign-In script, iframe, and popup communication)
 app.use(
   helmet({
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        'script-src': ["'self'", 'https://accounts.google.com'],
+        'frame-src': ["'self'", 'https://accounts.google.com'],
+        'connect-src': ["'self'", 'https://accounts.google.com', 'https://oauth2.googleapis.com'],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com'],
+        'img-src': ["'self'", 'https:', 'data:', 'blob:'],
+      },
+    },
   })
 );
 

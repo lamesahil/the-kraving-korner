@@ -28,10 +28,22 @@ function KitchenLogoIcon() {
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : true
+  );
   const dropdownRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, authError, setAuthError, signOut } = useAuth();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(min-width: 640px)');
+    const handleChange = (e) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -124,7 +136,7 @@ export default function Navbar() {
         </div>
 
         {/* Far Right: Google Sign-In or User Avatar Dropdown + Mobile Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0 relative z-10">
           {loading ? (
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 h-8 inline-flex items-center border border-[#C5BEB5] bg-[#F8F8F6] text-[#666666]">
               ...
@@ -187,11 +199,11 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-          ) : (
-            <div className="hidden sm:flex items-center">
+          ) : isDesktop ? (
+            <div className="flex items-center shrink-0">
               <GoogleAuthButton size="medium" text="signin" compact />
             </div>
-          )}
+          ) : null}
 
           <button
             type="button"
@@ -227,11 +239,28 @@ export default function Navbar() {
           >
             NO ONION/GARLIC
           </Link>
-          {!user && !loading && (
+          {!user && !loading && !isDesktop && (
             <div className="pt-2 border-t border-[#C5BEB5]">
               <GoogleAuthButton size="medium" text="signin_with" />
             </div>
           )}
+        </div>
+      )}
+
+      {/* Surface top-bar Google Sign-In / session errors visibly instead of failing silently */}
+      {authError && !location.pathname.startsWith('/admin') && (
+        <div
+          role="alert"
+          className="border-t border-[#111111] bg-[#FFFFFF] px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-4"
+        >
+          <p className="font-mono text-xs text-[#C86D51]">{authError}</p>
+          <button
+            type="button"
+            onClick={() => setAuthError('')}
+            className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4 shrink-0"
+          >
+            Dismiss
+          </button>
         </div>
       )}
     </header>
