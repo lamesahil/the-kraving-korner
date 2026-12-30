@@ -317,7 +317,7 @@ export default function KitchenHero({
           </div>
 
           {/* CENTER HERO HEADLINE + MONOSPACED SUBTEXT + DUSTY-BLUE CTA */}
-          <div className="max-w-4xl mx-auto text-center pb-8 sm:pb-10 lg:-mt-16 relative z-10 px-1">
+          <div className="max-w-4xl mx-auto text-center pb-7 sm:pb-9 lg:-mt-16 relative z-10 px-1">
             <h1
               className="font-pixel leading-[1.18] tracking-tight uppercase"
               style={{ fontSize: 'clamp(1.15rem, 4.1vw, 3.05rem)' }}
@@ -337,12 +337,11 @@ export default function KitchenHero({
               <span className="text-[#5B7C99]">.</span>
             </h1>
 
-            <p className="mt-4 sm:mt-5 font-mono text-xs sm:text-sm md:text-[15px] text-[#3A352F] leading-relaxed max-w-xl mx-auto">
-              Your friend in the kitchen. Simple, visual recipes—from 5-ingredient meals to no
-              onion &amp; garlic dishes.
+            <p className="mt-3 sm:mt-4 font-mono text-sm sm:text-[15px] md:text-base text-[#3A352F] leading-snug tracking-[0.02em] max-w-xl mx-auto">
+              Recipes you&apos;ll krave.
             </p>
 
-            <div className="mt-6 flex flex-col items-center justify-center gap-2.5">
+            <div className="mt-5 flex flex-col items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => {
