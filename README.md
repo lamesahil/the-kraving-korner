@@ -2,7 +2,7 @@
 
 Full-stack MERN recipe blogging and editorial cookbook application with Google Sign-In, role-based access control, Cloudinary image management, draft/publish CMS workflows, serving scaling, print-ready recipe sheets, and JSON-LD SEO.
 
-**Live URL:** `[LIVE_URL]`
+**Live URL:** https://the-kitchen-korner.vercel.app
 
 ## Architecture
 
@@ -80,7 +80,7 @@ flowchart LR
 
 ## Launch Checklist
 
-- Replace `[LIVE_URL]` in this README with your deployed Vercel domain.
+- Live URL deployed at https://the-kitchen-korner.vercel.app.
 - Add all `server/.env` and `client/.env` keys in **Vercel Project Settings → Environment Variables**.
-- Add `[LIVE_URL]` to **Authorized JavaScript origins** in Google Cloud Console and to `CLIENT_URL` on Vercel.
+- Add https://the-kitchen-korner.vercel.app to **Authorized JavaScript origins** in Google Cloud Console and to `CLIENT_URL` on Vercel.
 - **Cookie / Domain Note:** `vercel.json` serves the frontend and rewrites `/api/*` to `api/index.js` on the **same domain**, so `httpOnly`, `SameSite=Lax`, `Secure` cookies work cleanly with no cross-site cookie workaround. If you ever split the API onto a separate domain, switch cookies to `SameSite=None; Secure` and set `VITE_API_BASE_URL` accordingly.

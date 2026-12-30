@@ -34,6 +34,9 @@ export default function Footer() {
               Admin
             </Link>
           )}
+          <Link to="/privacy" className="text-[#666666] hover:text-[#111111]">
+            Privacy Policy
+          </Link>
         </div>
       </div>
     </footer>
