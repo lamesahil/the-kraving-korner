@@ -140,7 +140,7 @@ export default function KitchenHero({
   };
 
   return (
-    <section aria-label="The Kitchen Korner Illustrated Hero">
+    <section aria-label="The Kraving Korner Illustrated Hero">
       {/* UPPER WALL (#EAE3D9) WITH SUBTLE TILE GRID & INTERACTIVE WALL PROPS */}
       <div
         className="relative overflow-hidden bg-[#EAE3D9] pt-8 sm:pt-12"
@@ -320,14 +320,14 @@ export default function KitchenHero({
           <div className="max-w-4xl mx-auto text-center pb-8 sm:pb-10 lg:-mt-16 relative z-10 px-1">
             <h1
               className="font-pixel leading-[1.18] tracking-tight uppercase"
-              style={{ fontSize: 'clamp(1.25rem, 4.1vw, 3.05rem)' }}
+              style={{ fontSize: 'clamp(1.15rem, 4.1vw, 3.05rem)' }}
             >
               <span className="text-[#6B8E78]">HI, </span>
               <span className="text-[#C86D51]">WELCOME </span>
               <span className="text-[#D4A359]">TO</span>
               <br />
               <span className="text-[#5B7C99]">THE </span>
-              <span className="text-[#6B8E78]">KITCHEN </span>
+              <span className="text-[#6B8E78]">KRAVING </span>
               <span className="text-[#C86D51]">K</span>
               <span className="text-[#D4A359]">O</span>
               <span className="text-[#5B7C99]">R</span>
@@ -862,7 +862,7 @@ export default function KitchenHero({
       {/* DARK EDITORIAL TRANSITION STRIP (#111111) */}
       <div className="bg-[#111111] text-[#F8F8F6] border-y border-[#111111] py-3">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
-          <span>THE KITCHEN KORNER • RECIPE ARCHIVE</span>
+          <span>THE KRAVING KORNER • RECIPE ARCHIVE</span>
           <span className="text-[#D4A359]">VISUAL PREP BOARDS &amp; STEP-BY-STEP GUIDES</span>
         </div>
       </div>

@@ -17,7 +17,7 @@ export default function NotFoundPage() {
 
         <p className="mt-4 font-mono text-xs sm:text-sm text-[#666666] max-w-md mx-auto leading-relaxed">
           That page isn&apos;t on the menu. It may have been moved, deleted, or never simmered in
-          The Kitchen Korner.
+          The Kraving Korner.
         </p>
 
         <div className="mt-8 pt-6 border-t border-[#111111] flex flex-wrap items-center justify-center gap-3">

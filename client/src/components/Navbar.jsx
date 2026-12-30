@@ -87,11 +87,11 @@ export default function Navbar() {
             to="/"
             onClick={() => setMobileOpen(false)}
             className="inline-flex items-center gap-2 group shrink-0"
-            aria-label="The Kitchen Korner Home"
+            aria-label="The Kraving Korner Home"
           >
             <KitchenLogoIcon />
             <span className="font-pixel text-[10px] sm:text-xs tracking-tight text-[#111111] px-2.5 py-1 border border-[#111111] rounded-full bg-[#F8F8F6] group-hover:bg-[#111111] group-hover:text-[#F8F8F6] transition-colors whitespace-nowrap">
-              The Kitchen Korner
+              The Kraving Korner
             </span>
           </Link>
 

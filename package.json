@@ -1,8 +1,8 @@
 {
-  "name": "the-kitchen-korner",
+  "name": "the-kraving-korner",
   "version": "1.0.0",
   "private": true,
-  "description": "The Kitchen Korner - Editorial Full-Stack MERN Recipe Blogging Application",
+  "description": "The Kraving Korner - Editorial Full-Stack MERN Recipe Blogging Application",
   "workspaces": [
     "client",
     "server"

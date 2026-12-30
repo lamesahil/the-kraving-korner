@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
           <span className="inline-block px-3.5 py-1 rounded-full border border-[#111111] font-pixel text-xs">
-            The Kitchen Korner
+            The Kraving Korner
           </span>
           <p className="mt-3 text-xs text-[#666666] max-w-md">
             Editorial home-cooking archive. Tactile recipes, honest pantry ingredients, zero clutter.

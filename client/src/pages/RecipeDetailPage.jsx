@@ -134,7 +134,11 @@ export default function RecipeDetailPage() {
     };
   }, [recipe?._id, user?._id, user?.isAdmin]);
 
-  // Split instructions cleanly into left column (1..mid) and right column (mid+1..N)
+  const stepStages = useMemo(
+    () => (Array.isArray(recipe?.stepStages) ? recipe.stepStages.filter((s) => s && s.title && Array.isArray(s.steps) && s.steps.length > 0) : []),
+    [recipe]
+  );
+  const hasStagedInstructions = stepStages.length > 0;
   const { leftSteps, rightSteps, splitIndex } = useMemo(() => {
     const steps = Array.isArray(recipe?.instructions) ? recipe.instructions : [];
     const mid = Math.ceil(steps.length / 2);
@@ -255,7 +259,7 @@ export default function RecipeDetailPage() {
             to="/"
             className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 border border-[#111111] bg-[#111111] text-[#F8F8F6] text-xs uppercase tracking-[0.12em]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to The Kitchen Korner
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to The Kraving Korner
           </Link>
         </div>
       </main>
@@ -268,7 +272,7 @@ export default function RecipeDetailPage() {
     <main className="print-recipe-sheet max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
       {/* Print-only brand header */}
       <div className="hidden print:flex items-center justify-between border-b border-black pb-2 mb-3">
-        <span className="font-pixel text-sm uppercase tracking-tight">The Kitchen Korner</span>
+        <span className="font-pixel text-sm uppercase tracking-tight">The Kraving Korner</span>
         <span className="font-mono text-[10px] uppercase tracking-[0.14em]">
           Home Cooking, Simplified
         </span>
@@ -511,6 +515,66 @@ export default function RecipeDetailPage() {
             )}
           </div>
 
+          {hasStagedInstructions ? (
+            <div className="space-y-8">
+              {stepStages.map((stage, stageIdx) => {
+                const steps = stage.steps;
+                const stageNum = String(stageIdx + 1).padStart(2, '0');
+                return (
+                  <div
+                    key={`${stage.title}-${stageIdx}`}
+                    className={stageIdx > 0 ? 'pt-6 border-t border-[#111111]' : ''}
+                  >
+                    <h3 className="print-stage-header font-pixel text-xs sm:text-sm uppercase tracking-[0.06em] text-[#111111] pb-2 mb-5 border-b border-[#111111]/40">
+                      STAGE {stageNum} — {stage.title}
+                    </h3>
+
+                    <div className="print-steps-grid grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
+                      {steps.map((stepText, stepIdx) => {
+                        const stepKey = `${stageIdx}-${stepIdx}`;
+                        const checked = checkedSteps.has(stepKey);
+                        return (
+                          <div
+                            key={stepKey}
+                            onClick={() => toggleStepChecked(stepKey)}
+                            role="checkbox"
+                            aria-checked={checked}
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === ' ' || e.key === 'Enter') {
+                                e.preventDefault();
+                                toggleStepChecked(stepKey);
+                              }
+                            }}
+                            className="print-step-item flex items-start gap-3 cursor-pointer group select-none"
+                          >
+                            <span
+                              className={`mt-1 w-4 h-4 border border-[#111111] shrink-0 inline-flex items-center justify-center transition-colors ${
+                                checked ? 'bg-[#111111] text-[#F8F8F6]' : 'bg-white group-hover:bg-[#EAE3D9]'
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
+                            </span>
+                            <span className="font-pixel text-xl sm:text-2xl leading-none text-[#111111] shrink-0 min-w-[2rem]">
+                              {stepIdx + 1}.
+                            </span>
+                            <p
+                              className={`text-sm sm:text-[15px] leading-relaxed pt-0.5 transition-colors ${
+                                checked ? 'line-through text-[#666666]' : 'text-[#111111]'
+                              }`}
+                            >
+                              {stepText}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
           <div className="print-steps-grid grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">
             {/* Left Sub-Column: Steps 1..N/2 */}
             <div className="space-y-6">
@@ -597,6 +661,7 @@ export default function RecipeDetailPage() {
               })}
             </div>
           </div>
+          )}
         </div>
       </section>
 

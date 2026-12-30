@@ -44,6 +44,7 @@ const EMPTY_FORM = {
     { name: '', quantity: '', image: '', imagePublicId: '' },
   ],
   instructions: ['', ''],
+  stepStages: [{ title: '', steps: [''] }],
 };
 
 export default function AdminPage() {
@@ -57,6 +58,7 @@ export default function AdminPage() {
   // Editor state
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [instructionMode, setInstructionMode] = useState('simple');
   const [saving, setSaving] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState('');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -117,6 +119,7 @@ export default function AdminPage() {
   const startNewRecipe = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
+    setInstructionMode('simple');
     setHasUnsavedChanges(false);
     setUploadFeedback({ main: null, ingredients: null });
     setSubmitFeedback({ type: '', text: '' });
@@ -124,7 +127,15 @@ export default function AdminPage() {
   };
 
   const startEditRecipe = (recipe) => {
+    const existingStages =
+      Array.isArray(recipe.stepStages) && recipe.stepStages.length > 0
+        ? recipe.stepStages.map((s) => ({
+            title: s.title || '',
+            steps: Array.isArray(s.steps) && s.steps.length > 0 ? [...s.steps] : [''],
+          }))
+        : null;
     setEditingId(recipe._id);
+    setInstructionMode(existingStages ? 'staged' : 'simple');
     setHasUnsavedChanges(false);
     setUploadFeedback({ main: null, ingredients: null });
     setSubmitFeedback({ type: '', text: '' });
@@ -152,6 +163,7 @@ export default function AdminPage() {
         Array.isArray(recipe.instructions) && recipe.instructions.length > 0
           ? [...recipe.instructions]
           : [''],
+      stepStages: existingStages || [{ title: '', steps: [''] }],
     });
     setStatusBanner({ type: '', text: '' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -356,6 +368,118 @@ export default function AdminPage() {
     });
   };
 
+  const switchInstructionMode = (nextMode) => {
+    if (nextMode === instructionMode) return;
+    if (nextMode === 'staged') {
+      const existingSteps = form.instructions.map((s) => String(s || ''));
+      const nonEmpty = existingSteps.filter((s) => s.trim());
+      setForm((prev) => ({
+        ...prev,
+        stepStages: [
+          {
+            title: prev.stepStages?.[0]?.title || '',
+            steps: nonEmpty.length > 0 ? nonEmpty : [''],
+          },
+        ],
+      }));
+    } else {
+      const flattened = (form.stepStages || [])
+        .flatMap((stage) => (Array.isArray(stage.steps) ? stage.steps : []))
+        .map((s) => String(s || ''))
+        .filter((s) => s.trim());
+      setForm((prev) => ({
+        ...prev,
+        instructions: flattened.length > 0 ? flattened : [''],
+      }));
+    }
+    setInstructionMode(nextMode);
+  };
+
+  const addStage = () => {
+    setForm((prev) => ({
+      ...prev,
+      stepStages: [...(prev.stepStages || []), { title: '', steps: [''] }],
+    }));
+  };
+
+  const removeStage = (stageIdx) => {
+    setForm((prev) => ({
+      ...prev,
+      stepStages:
+        prev.stepStages.length > 1
+          ? prev.stepStages.filter((_, i) => i !== stageIdx)
+          : [{ title: '', steps: [''] }],
+    }));
+  };
+
+  const moveStage = (stageIdx, direction) => {
+    const targetIdx = stageIdx + direction;
+    if (targetIdx < 0 || targetIdx >= form.stepStages.length) return;
+    setForm((prev) => {
+      const next = [...prev.stepStages];
+      const temp = next[stageIdx];
+      next[stageIdx] = next[targetIdx];
+      next[targetIdx] = temp;
+      return { ...prev, stepStages: next };
+    });
+  };
+
+  const updateStageTitle = (stageIdx, value) => {
+    setForm((prev) => {
+      const next = [...prev.stepStages];
+      next[stageIdx] = { ...next[stageIdx], title: value };
+      return { ...prev, stepStages: next };
+    });
+  };
+
+  const addStageStep = (stageIdx) => {
+    setForm((prev) => {
+      const next = [...prev.stepStages];
+      next[stageIdx] = {
+        ...next[stageIdx],
+        steps: [...(next[stageIdx].steps || []), ''],
+      };
+      return { ...prev, stepStages: next };
+    });
+  };
+
+  const updateStageStep = (stageIdx, stepIdx, value) => {
+    setForm((prev) => {
+      const next = [...prev.stepStages];
+      const nextSteps = [...(next[stageIdx].steps || [])];
+      nextSteps[stepIdx] = value;
+      next[stageIdx] = { ...next[stageIdx], steps: nextSteps };
+      return { ...prev, stepStages: next };
+    });
+  };
+
+  const removeStageStep = (stageIdx, stepIdx) => {
+    setForm((prev) => {
+      const next = [...prev.stepStages];
+      const curSteps = next[stageIdx].steps || [];
+      next[stageIdx] = {
+        ...next[stageIdx],
+        steps: curSteps.length > 1 ? curSteps.filter((_, i) => i !== stepIdx) : [''],
+      };
+      return { ...prev, stepStages: next };
+    });
+  };
+
+  const moveStageStep = (stageIdx, stepIdx, direction) => {
+    const curSteps = form.stepStages[stageIdx]?.steps || [];
+    const targetIdx = stepIdx + direction;
+    if (targetIdx < 0 || targetIdx >= curSteps.length) return;
+    setForm((prev) => {
+      const next = [...prev.stepStages];
+      const nextSteps = [...next[stageIdx].steps];
+      const temp = nextSteps[stepIdx];
+      nextSteps[stepIdx] = nextSteps[targetIdx];
+      nextSteps[targetIdx] = temp;
+      next[stageIdx] = { ...next[stageIdx], steps: nextSteps };
+      return { ...prev, stepStages: next };
+    });
+  };
+
   const validIngredients = form.ingredients.filter(
     (i) => i.name.trim() && i.quantity.trim()
   );
@@ -421,13 +545,48 @@ export default function AdminPage() {
       return fail('Add at least one ingredient with both a quantity and a name.');
     }
 
-    // Auto-clear blank trailing/empty instruction steps
-    const cleanedInstructions = form.instructions
-      .map((s) => String(s || '').trim())
-      .filter(Boolean);
+    // Validate instructions according to active mode (SIMPLE LIST vs GROUP BY STAGES)
+    let cleanedInstructions = [];
+    let cleanedStages = [];
 
-    if (cleanedInstructions.length === 0) {
-      return fail('Add at least one instruction step.');
+    if (instructionMode === 'staged') {
+      const rawStages = Array.isArray(form.stepStages) ? form.stepStages : [];
+      for (let sIdx = 0; sIdx < rawStages.length; sIdx += 1) {
+        const stage = rawStages[sIdx];
+        const stageTitle = String(stage.title || '').trim();
+        const nonEmptySteps = (Array.isArray(stage.steps) ? stage.steps : [])
+          .map((s) => String(s || '').trim())
+          .filter(Boolean);
+
+        // Auto-drop completely blank trailing/empty stages
+        if (!stageTitle && nonEmptySteps.length === 0) continue;
+        if (!stageTitle) {
+          return fail(`Stage #${sIdx + 1} needs a title (e.g., Cake Batter).`);
+        }
+        if (stageTitle.length > 80) {
+          return fail(`Stage #${sIdx + 1} title cannot exceed 80 characters.`);
+        }
+        if (nonEmptySteps.length === 0) {
+          return fail(`Stage "${stageTitle}" needs at least one instruction step.`);
+        }
+        cleanedStages.push({ title: stageTitle, steps: nonEmptySteps });
+      }
+
+      if (cleanedStages.length === 0) {
+        return fail('Add at least one stage with a title and step (or switch to SIMPLE LIST).');
+      }
+      if (cleanedStages.length > 12) {
+        return fail('Cannot exceed 12 instruction stages.');
+      }
+      cleanedInstructions = cleanedStages.flatMap((s) => s.steps);
+    } else {
+      cleanedInstructions = form.instructions
+        .map((s) => String(s || '').trim())
+        .filter(Boolean);
+
+      if (cleanedInstructions.length === 0) {
+        return fail('Add at least one instruction step.');
+      }
     }
 
     const payload = {
@@ -443,6 +602,7 @@ export default function AdminPage() {
       mainImagePublicId: String(form.mainImagePublicId || '').trim(),
       ingredients: cleanedIngredients,
       instructions: cleanedInstructions,
+      stepStages: cleanedStages,
     };
 
     setSaving(true);
@@ -464,6 +624,7 @@ export default function AdminPage() {
         setSubmitFeedback({ type: 'success', text: okMsg });
         setStatusBanner({ type: 'success', text: okMsg });
         setForm(EMPTY_FORM);
+        setInstructionMode('simple');
       }
       setHasUnsavedChanges(false);
       setUploadFeedback({ main: null, ingredients: null });
@@ -899,66 +1060,225 @@ export default function AdminPage() {
             </div>
 
             <div className="border-t border-[#111111] pt-6 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-pixel text-sm uppercase">
-                    INSTRUCTIONS ({form.instructions.filter((s) => s.trim()).length})
+                    INSTRUCTIONS (
+                    {instructionMode === 'staged'
+                      ? (form.stepStages || []).reduce(
+                          (acc, s) => acc + (s.steps || []).filter((st) => st.trim()).length,
+                          0
+                        )
+                      : form.instructions.filter((s) => s.trim()).length}
+                    )
                   </h3>
                   <p className="text-xs text-[#666666]">
-                    Steps render automatically in the 2-column numbered zine grid.
+                    {instructionMode === 'staged'
+                      ? 'Group steps into named stages (e.g., Cake Batter, Filling, Frosting).'
+                      : 'Steps render automatically in the 2-column numbered zine grid.'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={addInstruction}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#111111] text-xs uppercase tracking-[0.1em] hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Step
-                </button>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    className="inline-flex items-center border border-[#111111]"
+                    role="group"
+                    aria-label="Instruction layout mode"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => switchInstructionMode('simple')}
+                      aria-pressed={instructionMode === 'simple'}
+                      className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                        instructionMode === 'simple'
+                          ? 'bg-[#111111] text-[#F8F8F6]'
+                          : 'bg-[#F8F8F6] text-[#111111] hover:bg-[#EAE3D9]'
+                      }`}
+                    >
+                      Simple List
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchInstructionMode('staged')}
+                      aria-pressed={instructionMode === 'staged'}
+                      className={`px-2.5 py-1.5 border-l border-[#111111] font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                        instructionMode === 'staged'
+                          ? 'bg-[#111111] text-[#F8F8F6]'
+                          : 'bg-[#F8F8F6] text-[#111111] hover:bg-[#EAE3D9]'
+                      }`}
+                    >
+                      Group by Stages
+                    </button>
+                  </div>
+
+                  {instructionMode === 'staged' ? (
+                    <button
+                      type="button"
+                      onClick={addStage}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#111111] text-xs uppercase tracking-[0.1em] hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Stage
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={addInstruction}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#111111] text-xs uppercase tracking-[0.1em] hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Step
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="space-y-3">
-                {form.instructions.map((step, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <span className="font-pixel text-base pt-2 w-7 shrink-0">{idx + 1}.</span>
-                    <textarea
-                      rows={2}
-                      value={step}
-                      onChange={(e) => updateInstruction(idx, e.target.value)}
-                      placeholder={`Describe step ${idx + 1}...`}
-                      className="flex-1 px-3 py-2 text-xs border border-[#111111] bg-white focus:outline-none"
-                    />
-                    <div className="flex flex-col gap-1">
+              {instructionMode === 'staged' ? (
+                <div className="space-y-4">
+                  {(form.stepStages || []).map((stage, stageIdx) => (
+                    <div
+                      key={stageIdx}
+                      className="border border-[#111111] bg-white p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pb-3 border-b border-[#111111]/30">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2 py-1 border border-[#111111] bg-[#EAE3D9] shrink-0">
+                          STAGE {String(stageIdx + 1).padStart(2, '0')}
+                        </span>
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={stage.title}
+                          onChange={(e) => updateStageTitle(stageIdx, e.target.value)}
+                          placeholder="e.g., Cake Batter"
+                          className="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
+                        />
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => moveStage(stageIdx, -1)}
+                            disabled={stageIdx === 0}
+                            title="Move stage up"
+                            className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
+                          >
+                            <ArrowUp className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveStage(stageIdx, 1)}
+                            disabled={stageIdx === form.stepStages.length - 1}
+                            title="Move stage down"
+                            className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
+                          >
+                            <ArrowDown className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeStage(stageIdx)}
+                            title="Remove stage"
+                            className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center hover:bg-[#111111] hover:text-[#F8F8F6]"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        {(stage.steps || []).map((stepText, stepIdx) => (
+                          <div key={stepIdx} className="flex items-start gap-2">
+                            <span className="font-pixel text-sm pt-2 w-6 shrink-0">
+                              {stepIdx + 1}.
+                            </span>
+                            <textarea
+                              rows={2}
+                              value={stepText}
+                              onChange={(e) => updateStageStep(stageIdx, stepIdx, e.target.value)}
+                              placeholder={`Describe step ${stepIdx + 1} for ${stage.title || 'this stage'}...`}
+                              className="flex-1 px-3 py-2 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
+                            />
+                            <div className="flex flex-col gap-1">
+                              <button
+                                type="button"
+                                onClick={() => moveStageStep(stageIdx, stepIdx, -1)}
+                                disabled={stepIdx === 0}
+                                title="Move step up"
+                                className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
+                              >
+                                <ArrowUp className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveStageStep(stageIdx, stepIdx, 1)}
+                                disabled={stepIdx === stage.steps.length - 1}
+                                title="Move step down"
+                                className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
+                              >
+                                <ArrowDown className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeStageStep(stageIdx, stepIdx)}
+                                title="Remove step"
+                                className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center hover:bg-[#111111] hover:text-[#F8F8F6]"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
                       <button
                         type="button"
-                        onClick={() => moveInstruction(idx, -1)}
-                        disabled={idx === 0}
-                        title="Move up"
-                        className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
+                        onClick={() => addStageStep(stageIdx)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#111111] font-mono text-[10px] uppercase tracking-[0.1em] hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors"
                       >
-                        <ArrowUp className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveInstruction(idx, 1)}
-                        disabled={idx === form.instructions.length - 1}
-                        title="Move down"
-                        className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
-                      >
-                        <ArrowDown className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeInstruction(idx)}
-                        title="Remove step"
-                        className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center hover:bg-[#111111] hover:text-[#F8F8F6]"
-                      >
-                        <Trash2 className="w-3 h-3" />
+                        <Plus className="w-3 h-3" /> Add Step to Stage
                       </button>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {form.instructions.map((step, idx) => (
+                    <div key={idx} className="flex items-start gap-2.5">
+                      <span className="font-pixel text-base pt-2 w-7 shrink-0">{idx + 1}.</span>
+                      <textarea
+                        rows={2}
+                        value={step}
+                        onChange={(e) => updateInstruction(idx, e.target.value)}
+                        placeholder={`Describe step ${idx + 1}...`}
+                        className="flex-1 px-3 py-2 text-xs border border-[#111111] bg-white focus:outline-none"
+                      />
+                      <div className="flex flex-col gap-1">
+                        <button
+                          type="button"
+                          onClick={() => moveInstruction(idx, -1)}
+                          disabled={idx === 0}
+                          title="Move up"
+                          className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
+                        >
+                          <ArrowUp className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveInstruction(idx, 1)}
+                          disabled={idx === form.instructions.length - 1}
+                          title="Move down"
+                          className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center disabled:opacity-30"
+                        >
+                          <ArrowDown className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeInstruction(idx)}
+                          title="Remove step"
+                          className="w-7 h-7 border border-[#111111] bg-white inline-flex items-center justify-center hover:bg-[#111111] hover:text-[#F8F8F6]"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="pt-4 border-t border-[#111111] space-y-3">
@@ -1104,7 +1424,7 @@ export default function AdminPage() {
         isOpen={Boolean(recipeToDelete)}
         tag="CONFIRM ACTION"
         title="DELETE RECIPE?"
-        description="This will permanently remove the recipe and its associated comments from The Kitchen Korner."
+        description="This will permanently remove the recipe and its associated comments from The Kraving Korner."
         previewTitle={recipeToDelete?.title}
         thumbnailUrl={recipeToDelete?.mainImage}
         thumbnailAlt={recipeToDelete?.title}

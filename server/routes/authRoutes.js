@@ -58,7 +58,7 @@ router.post('/google', authLimiter, async (req, res, next) => {
       });
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
-        console.warn('[The Kitchen Korner Auth] Google ID token verification failed:', err.message);
+        console.warn('[The Kraving Korner Auth] Google ID token verification failed:', err.message);
       }
       return res.status(401).json({ error: 'Invalid or expired Google credential.' });
     }

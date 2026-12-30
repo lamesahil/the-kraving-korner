@@ -101,7 +101,7 @@ router.post('/', requireAdmin, uploadLimiter, upload.single('image'), async (req
     });
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
-      console.error('[The Kitchen Korner Upload Error]', err.statusCode || 502, err.message);
+      console.error('[The Kraving Korner Upload Error]', err.statusCode || 502, err.message);
     }
     return next(err);
   }

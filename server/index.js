@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 5000;
 
 function startServer() {
   const server = app.listen(PORT, () => {
-    console.log(`The Kitchen Korner API listening on http://localhost:${PORT}`);
+    console.log(`The Kraving Korner API listening on http://localhost:${PORT}`);
   });
 
   server.on('error', (err) => {

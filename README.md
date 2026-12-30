@@ -1,8 +1,9 @@
-# The Kitchen Korner
+# The Kraving Korner
 
 Full-stack MERN recipe blogging and editorial cookbook application with Google Sign-In, role-based access control, Cloudinary image management, draft/publish CMS workflows, serving scaling, print-ready recipe sheets, and JSON-LD SEO.
 
-**Live URL:** https://the-kitchen-korner.vercel.app
+**Live URL:** https://the-kraving-korner.vercel.app
+**GitHub Repo:** https://github.com/lamesahil/the-kraving-korner
 
 ## Architecture
 
@@ -80,7 +81,7 @@ flowchart LR
 
 ## Launch Checklist
 
-- Live URL deployed at https://the-kitchen-korner.vercel.app.
+- Live URL deployed at https://the-kraving-korner.vercel.app.
 - Add all `server/.env` and `client/.env` keys in **Vercel Project Settings → Environment Variables**.
-- Add https://the-kitchen-korner.vercel.app to **Authorized JavaScript origins** in Google Cloud Console and to `CLIENT_URL` on Vercel.
+- Add https://the-kraving-korner.vercel.app to **Authorized JavaScript origins** in Google Cloud Console and to `CLIENT_URL` on Vercel.
 - **Cookie / Domain Note:** `vercel.json` serves the frontend and rewrites `/api/*` to `api/index.js` on the **same domain**, so `httpOnly`, `SameSite=Lax`, `Secure` cookies work cleanly with no cross-site cookie workaround. If you ever split the API onto a separate domain, switch cookies to `SameSite=None; Secure` and set `VITE_API_BASE_URL` accordingly.

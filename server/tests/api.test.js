@@ -32,6 +32,16 @@ function matchesFilter(doc, filter = {}) {
       continue;
     }
 
+    if (key === 'instructions' && cond instanceof RegExp) {
+      if (!(doc.instructions || []).some((st) => cond.test(String(st || '')))) return false;
+      continue;
+    }
+
+    if (key === 'stepStages.title' && cond instanceof RegExp) {
+      if (!(doc.stepStages || []).some((st) => cond.test(String(st?.title || '')))) return false;
+      continue;
+    }
+
     if (key === 'likes') {
       const likes = Array.isArray(doc.likes) ? doc.likes : [];
       if (!likes.some((uid) => String(uid) === String(cond))) return false;
@@ -145,13 +155,13 @@ function makeSampleRecipePayload(overrides = {}) {
   };
 }
 
-describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
+describe('The Kraving Korner API (isolated in-memory mock layer)', () => {
   beforeAll(async () => {
     // Isolated test env — never reads real credentials or contacts Atlas
-    process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/the-kitchen-korner-isolated-mock';
+    process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/the-kraving-korner-isolated-mock';
     process.env.JWT_SECRET = 'vitest-isolated-jwt-secret-key-32chars';
     process.env.GOOGLE_CLIENT_ID = 'vitest-client-id.apps.googleusercontent.com';
-    process.env.ADMIN_EMAILS = 'admin@kitchenkorner.test';
+    process.env.ADMIN_EMAILS = 'admin@kravingkorner.test';
     originalAdminEmails = process.env.ADMIN_EMAILS;
     process.env.CLIENT_URL = 'http://localhost:5175';
     process.env.NODE_ENV = 'test';
@@ -169,7 +179,7 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
         return {
           getPayload: () => ({
             sub: 'google-admin-1',
-            email: 'Admin@kitchenkorner.test',
+            email: 'Admin@kravingkorner.test',
             email_verified: true,
             name: 'Kitchen Admin',
             picture: 'https://lh3.googleusercontent.com/admin.png',
@@ -180,7 +190,7 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
         return {
           getPayload: () => ({
             sub: 'google-reader-1',
-            email: 'reader@kitchenkorner.test',
+            email: 'reader@kravingkorner.test',
             email_verified: true,
             name: 'Home Cook',
             picture: 'https://lh3.googleusercontent.com/reader.png',
@@ -191,7 +201,7 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
         return {
           getPayload: () => ({
             sub: 'google-reader-2',
-            email: 'reader2@kitchenkorner.test',
+            email: 'reader2@kravingkorner.test',
             email_verified: true,
             name: 'Second Cook',
             picture: '',
@@ -202,7 +212,7 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
         return {
           getPayload: () => ({
             sub: 'google-unverified',
-            email: 'unv@kitchenkorner.test',
+            email: 'unv@kravingkorner.test',
             email_verified: false,
             name: 'Unverified',
           }),
@@ -355,21 +365,21 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
     const adminUser = {
       _id: new mongoose.Types.ObjectId(),
       googleId: 'google-admin-1',
-      email: 'admin@kitchenkorner.test',
+      email: 'admin@kravingkorner.test',
       name: 'Kitchen Admin',
       avatar: 'https://lh3.googleusercontent.com/admin.png',
     };
     const readerUser = {
       _id: new mongoose.Types.ObjectId(),
       googleId: 'google-reader-1',
-      email: 'reader@kitchenkorner.test',
+      email: 'reader@kravingkorner.test',
       name: 'Home Cook',
       avatar: 'https://lh3.googleusercontent.com/reader.png',
     };
     const secondReaderUser = {
       _id: new mongoose.Types.ObjectId(),
       googleId: 'google-reader-2',
-      email: 'reader2@kitchenkorner.test',
+      email: 'reader2@kravingkorner.test',
       name: 'Second Cook',
       avatar: '',
     };
@@ -391,7 +401,7 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.ok).toBe(true);
-    expect(res.body.service).toBe('the-kitchen-korner-api');
+    expect(res.body.service).toBe('the-kraving-korner-api');
     expect(res.body.database).toBe('connected');
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['cross-origin-opener-policy']).toBe('same-origin-allow-popups');
@@ -410,11 +420,11 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
         credential: 'token-reader',
         role: 'admin',
         isAdmin: true,
-        email: 'admin@kitchenkorner.test',
+        email: 'admin@kravingkorner.test',
       });
 
     expect(res.status).toBe(200);
-    expect(res.body.user.email).toBe('reader@kitchenkorner.test');
+    expect(res.body.user.email).toBe('reader@kravingkorner.test');
     expect(res.body.user.isAdmin).toBe(false);
 
     const setCookie = (res.headers['set-cookie'] || []).join(';');
@@ -434,7 +444,7 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
     expect(before.status).toBe(200);
     expect(before.body.user.isAdmin).toBe(true);
 
-    process.env.ADMIN_EMAILS = 'other@kitchenkorner.test';
+    process.env.ADMIN_EMAILS = 'other@kravingkorner.test';
     const after = await request(app).get('/api/auth/me').set('Cookie', adminCookie);
     expect(after.status).toBe(200);
     expect(after.body.user.isAdmin).toBe(false);
@@ -678,5 +688,94 @@ describe('The Kitchen Korner API (isolated in-memory mock layer)', () => {
     expect((await request(app).get('/api/recipes/not-an-id/comments')).status).toBe(400);
     expect((await request(app).delete('/api/comments/not-an-id').set('Cookie', readerCookie)).status).toBe(400);
     expect((await request(app).put('/api/recipes/not-an-id').set('Cookie', adminCookie).send({ title: 'X' })).status).toBe(400);
+  });
+
+  it('supports optional stepStages (auto-flattens instructions), Zod 400 validation, flat backward compatibility, and draft isolation', async () => {
+    // Zod rejects empty stage title
+    const badTitle = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          instructions: undefined,
+          stepStages: [{ title: '   ', steps: ['Whisk flour.'] }],
+        })
+      );
+    expect(badTitle.status).toBe(400);
+
+    // Zod rejects empty stage steps
+    const badSteps = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          instructions: undefined,
+          stepStages: [{ title: 'Cake Batter', steps: [] }],
+        })
+      );
+    expect(badSteps.status).toBe(400);
+
+    // Zod rejects >12 stages
+    const tooMany = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          instructions: undefined,
+          stepStages: Array.from({ length: 13 }, (_, i) => ({
+            title: `Stage ${i + 1}`,
+            steps: ['Mix well.'],
+          })),
+        })
+      );
+    expect(tooMany.status).toBe(400);
+
+    // Create staged draft recipe -> auto-flattens instructions & hides draft publicly
+    const createStaged = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          title: 'Layered Berry Cake',
+          status: 'draft',
+          instructions: undefined,
+          stepStages: [
+            { title: 'Cake Batter', steps: ['Cream butter and sugar.', 'Bake 30 mins.'] },
+            { title: 'Berry Frosting', steps: ['Whip cream cheese with berries.'] },
+          ],
+        })
+      );
+    expect(createStaged.status).toBe(201);
+    const stagedId = createStaged.body.recipe._id;
+    expect(createStaged.body.recipe.stepStages).toHaveLength(2);
+    expect(createStaged.body.recipe.instructions).toEqual([
+      'Cream butter and sugar.',
+      'Bake 30 mins.',
+      'Whip cream cheese with berries.',
+    ]);
+
+    // Draft isolation holds for staged recipes too
+    expect((await request(app).get(`/api/recipes/${stagedId}`)).status).toBe(404);
+    expect((await request(app).get(`/api/recipes/${stagedId}`).set('Cookie', adminCookie)).status).toBe(200);
+
+    // Publish and search by stage title
+    const publishRes = await request(app)
+      .patch(`/api/recipes/${stagedId}`)
+      .set('Cookie', adminCookie)
+      .send({ status: 'published' });
+    expect(publishRes.status).toBe(200);
+
+    const searchStage = await request(app).get('/api/recipes?search=Frosting');
+    expect(searchStage.status).toBe(200);
+    expect(searchStage.body.items.some((r) => r._id === stagedId)).toBe(true);
+
+    // Switching back to flat instructions clears stepStages to []
+    const flattenRes = await request(app)
+      .patch(`/api/recipes/${stagedId}`)
+      .set('Cookie', adminCookie)
+      .send({ instructions: ['Simple combined step.'] });
+    expect(flattenRes.status).toBe(200);
+    expect(flattenRes.body.recipe.stepStages).toEqual([]);
+    expect(flattenRes.body.recipe.instructions).toEqual(['Simple combined step.']);
   });
 });

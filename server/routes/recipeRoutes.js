@@ -207,6 +207,8 @@ router.get('/', ensureDB, attachOptionalUser, async (req, res, next) => {
         { description: regex },
         { cuisine: regex },
         { 'ingredients.name': regex },
+        { instructions: regex },
+        { 'stepStages.title': regex },
       ];
     }
 
@@ -392,6 +394,12 @@ router.post('/', requireAdmin, ensureDB, async (req, res, next) => {
     const data = parsed.data;
     const slug = await ensureUniqueSlug(data.slug || data.title);
 
+    const hasStages = Array.isArray(data.stepStages) && data.stepStages.length > 0;
+    const normalizedStepStages = hasStages ? data.stepStages : [];
+    const normalizedInstructions = hasStages
+      ? normalizedStepStages.flatMap((stage) => stage.steps)
+      : data.instructions;
+
     const recipe = new Recipe({
       title: data.title,
       slug,
@@ -405,7 +413,8 @@ router.post('/', requireAdmin, ensureDB, async (req, res, next) => {
       mainImage: data.mainImage,
       mainImagePublicId: data.mainImagePublicId || '',
       ingredients: data.ingredients,
-      instructions: data.instructions,
+      instructions: normalizedInstructions,
+      stepStages: normalizedStepStages,
     });
 
     await recipe.save();
@@ -467,8 +476,20 @@ async function updateRecipeHandler(req, res, next) {
     if (data.ingredients !== undefined) {
       recipe.ingredients = data.ingredients;
     }
-    if (data.instructions !== undefined) {
+    if (data.stepStages !== undefined) {
+      if (data.stepStages.length > 0) {
+        recipe.stepStages = data.stepStages;
+        recipe.instructions = data.stepStages.flatMap((stage) => stage.steps);
+      } else {
+        recipe.stepStages = [];
+        if (data.instructions !== undefined) {
+          recipe.instructions = data.instructions;
+        }
+      }
+    } else if (data.instructions !== undefined) {
+      // Passing flat instructions without stepStages switches recipe back to simple list mode
       recipe.instructions = data.instructions;
+      recipe.stepStages = [];
     }
 
     await recipe.save();

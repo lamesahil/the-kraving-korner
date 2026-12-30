@@ -48,39 +48,65 @@ const ingredientInputSchema = z.object({
   imagePublicId: publicIdSchema,
 });
 
-const createRecipeSchema = z.object({
+const instructionStepSchema = z
+  .string()
+  .trim()
+  .min(1, 'Instruction step cannot be empty.')
+  .max(1000, 'Step is too long.');
+
+const stepStageInputSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, 'Dish title is required.')
-    .max(140, 'Title cannot exceed 140 characters.'),
-  slug: z.string().trim().max(160, 'Slug is too long.').optional(),
-  description: z
-    .string()
-    .trim()
-    .min(1, 'Short description is required.')
-    .max(2000, 'Description is too long.'),
-  cuisine: z.enum(CUISINES, { error: 'Invalid cuisine selection.' }).default('American'),
-  status: z
-    .enum(RECIPE_STATUSES, { error: 'Status must be draft or published.' })
-    .default('published'),
-  prepTime: z.string().trim().max(60, 'Prep time is too long.').optional().default('25 mins'),
-  servings: z.string().trim().max(60, 'Servings text is too long.').optional().default('2 servings'),
-  withoutOnionGarlic: z.boolean().optional().default(false),
-  featured: z.boolean().optional().default(false),
-  mainImage: httpUrlSchema,
-  mainImagePublicId: publicIdSchema,
-  ingredients: z
-    .array(ingredientInputSchema)
-    .min(1, 'At least one ingredient is required.')
-    .max(50, 'Cannot exceed 50 ingredients.'),
-  instructions: z
-    .array(
-      z.string().trim().min(1, 'Instruction step cannot be empty.').max(1000, 'Step is too long.')
-    )
-    .min(1, 'At least one instruction step is required.')
-    .max(50, 'Cannot exceed 50 steps.'),
+    .min(1, 'Stage title is required.')
+    .max(80, 'Stage title cannot exceed 80 characters.'),
+  steps: z
+    .array(instructionStepSchema)
+    .min(1, 'Each stage must contain at least one step.')
+    .max(50, 'Cannot exceed 50 steps per stage.'),
 });
+
+const createRecipeSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(1, 'Dish title is required.')
+      .max(140, 'Title cannot exceed 140 characters.'),
+    slug: z.string().trim().max(160, 'Slug is too long.').optional(),
+    description: z
+      .string()
+      .trim()
+      .min(1, 'Short description is required.')
+      .max(2000, 'Description is too long.'),
+    cuisine: z.enum(CUISINES, { error: 'Invalid cuisine selection.' }).default('American'),
+    status: z
+      .enum(RECIPE_STATUSES, { error: 'Status must be draft or published.' })
+      .default('published'),
+    prepTime: z.string().trim().max(60, 'Prep time is too long.').optional().default('25 mins'),
+    servings: z.string().trim().max(60, 'Servings text is too long.').optional().default('2 servings'),
+    withoutOnionGarlic: z.boolean().optional().default(false),
+    featured: z.boolean().optional().default(false),
+    mainImage: httpUrlSchema,
+    mainImagePublicId: publicIdSchema,
+    ingredients: z
+      .array(ingredientInputSchema)
+      .min(1, 'At least one ingredient is required.')
+      .max(50, 'Cannot exceed 50 ingredients.'),
+    instructions: z.array(instructionStepSchema).max(50, 'Cannot exceed 50 steps.').optional(),
+    stepStages: z.array(stepStageInputSchema).max(12, 'Cannot exceed 12 stages.').optional(),
+  })
+  .superRefine((data, ctx) => {
+    const hasStages = Array.isArray(data.stepStages) && data.stepStages.length > 0;
+    const hasFlat = Array.isArray(data.instructions) && data.instructions.length > 0;
+    if (!hasStages && !hasFlat) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['instructions'],
+        message: 'At least one instruction step (or stage with steps) is required.',
+      });
+    }
+  });
 
 const updateRecipeSchema = z
   .object({
@@ -96,14 +122,33 @@ const updateRecipeSchema = z
     mainImage: httpUrlSchema.optional(),
     mainImagePublicId: z.string().trim().max(240).optional(),
     ingredients: z.array(ingredientInputSchema).min(1).max(50).optional(),
-    instructions: z
-      .array(z.string().trim().min(1, 'Instruction step cannot be empty.').max(1000))
-      .min(1)
-      .max(50)
-      .optional(),
+    instructions: z.array(instructionStepSchema).max(50).optional(),
+    stepStages: z.array(stepStageInputSchema).max(12, 'Cannot exceed 12 stages.').optional(),
   })
-  .refine((data) => Object.keys(data).length > 0, {
-    message: 'Provide at least one field to update.',
+  .superRefine((data, ctx) => {
+    if (Object.keys(data).length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [],
+        message: 'Provide at least one field to update.',
+      });
+    }
+    const clearingStages = Array.isArray(data.stepStages) && data.stepStages.length === 0;
+    const emptyFlat = Array.isArray(data.instructions) && data.instructions.length === 0;
+    if (emptyFlat && !(Array.isArray(data.stepStages) && data.stepStages.length > 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['instructions'],
+        message: 'At least one instruction step is required.',
+      });
+    }
+    if (clearingStages && data.instructions !== undefined && data.instructions.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['instructions'],
+        message: 'At least one instruction step is required when clearing stages.',
+      });
+    }
   });
 
 const commentInputSchema = z.object({

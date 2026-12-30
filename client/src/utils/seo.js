@@ -1,7 +1,7 @@
-const DEFAULT_TITLE = 'The Kitchen Korner — Home Cooking, Simplified';
+const DEFAULT_TITLE = 'The Kraving Korner — Home Cooking, Simplified';
 const DEFAULT_DESCRIPTION =
-  'Tactile editorial recipes from The Kitchen Korner—visual ingredient prep boards, 5-ingredient minimalists, and onion/garlic-free dishes.';
-const BRAND_NAME = 'The Kitchen Korner';
+  'Tactile editorial recipes from The Kraving Korner—visual ingredient prep boards, 5-ingredient minimalists, and onion/garlic-free dishes.';
+const BRAND_NAME = 'The Kraving Korner';
 
 function upsertMeta(attrName, attrValue, content) {
   let tag = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
@@ -88,19 +88,33 @@ export function applyRecipeSeo(recipe) {
     recipeIngredient: Array.isArray(recipe.ingredients)
       ? recipe.ingredients.map((i) => `${i.quantity} ${i.name}`.trim())
       : [],
-    recipeInstructions: Array.isArray(recipe.instructions)
-      ? recipe.instructions.map((step, idx) => ({
-          '@type': 'HowToStep',
-          position: idx + 1,
-          text: step,
-        }))
-      : [],
+    recipeInstructions:
+      Array.isArray(recipe.stepStages) && recipe.stepStages.length > 0
+        ? recipe.stepStages.map((stage, stageIdx) => ({
+            '@type': 'HowToSection',
+            name: stage.title,
+            position: stageIdx + 1,
+            itemListElement: Array.isArray(stage.steps)
+              ? stage.steps.map((step, stepIdx) => ({
+                  '@type': 'HowToStep',
+                  position: stepIdx + 1,
+                  text: step,
+                }))
+              : [],
+          }))
+        : Array.isArray(recipe.instructions)
+          ? recipe.instructions.map((step, idx) => ({
+              '@type': 'HowToStep',
+              position: idx + 1,
+              text: step,
+            }))
+          : [],
     datePublished: recipe.createdAt || undefined,
     dateModified: recipe.updatedAt || undefined,
     url,
   };
 
-  const scriptId = 'the-kitchen-korner-recipe-jsonld';
+  const scriptId = 'the-kraving-korner-recipe-jsonld';
   const prevScript = document.getElementById(scriptId);
   if (prevScript) prevScript.remove();
 

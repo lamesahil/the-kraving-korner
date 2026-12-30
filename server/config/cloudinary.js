@@ -126,7 +126,7 @@ async function destroyCloudinaryAsset(publicId) {
     });
     return result;
   } catch (err) {
-    console.warn(`[The Kitchen Korner Cloudinary] Failed to destroy asset "${id}":`, err.message);
+    console.warn(`[The Kraving Korner Cloudinary] Failed to destroy asset "${id}":`, err.message);
     return { skipped: true, error: err.message };
   }
 }

@@ -16,14 +16,14 @@ const SECTIONS = [
   {
     number: '03',
     heading: 'HOW DATA IS USED & INFRASTRUCTURE',
-    body: 'Your data is used strictly to run authentication, likes, comments, and recipe publishing—never sold or rented. The Kitchen Korner runs on Google OAuth (sign-in), MongoDB Atlas (database), Cloudinary (image hosting), and Vercel (web hosting).',
+    body: 'Your data is used strictly to run authentication, likes, comments, and recipe publishing—never sold or rented. The Kraving Korner runs on Google OAuth (sign-in), MongoDB Atlas (database), Cloudinary (image hosting), and Vercel (web hosting).',
   },
 ];
 
 export default function PrivacyPolicyPage() {
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = 'Privacy Policy — The Kitchen Korner';
+    document.title = 'Privacy Policy — The Kraving Korner';
     return () => {
       document.title = prevTitle;
     };
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
           </h1>
 
           <p className="mt-3 font-mono text-xs sm:text-sm text-[#666666] leading-relaxed">
-            How The Kitchen Korner collects, uses, and stores your information—plainly stated, with
+            How The Kraving Korner collects, uses, and stores your information—plainly stated, with
             no ad-tech or hidden tracking.
           </p>
         </header>

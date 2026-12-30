@@ -57,7 +57,7 @@ app.get('/api/health', (_req, res) => {
   const dbConnected = mongoose.connection.readyState === 1;
   res.json({
     ok: true,
-    service: 'the-kitchen-korner-api',
+    service: 'the-kraving-korner-api',
     database: dbConnected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),
   });
@@ -89,7 +89,7 @@ app.use((err, req, res, _next) => {
   }
   if (isDbUnavailableError(err)) {
     console.error(
-      `[The Kitchen Korner API Error] ${req.method} ${req.originalUrl} -> 503 ${err.name}: ${err.message}`
+      `[The Kraving Korner API Error] ${req.method} ${req.originalUrl} -> 503 ${err.name}: ${err.message}`
     );
     return res.status(503).json({
       error:
@@ -105,7 +105,7 @@ app.use((err, req, res, _next) => {
 
   if (status >= 500) {
     console.error(
-      `[The Kitchen Korner API Error] ${req.method} ${req.originalUrl} -> ${status} ${err.name || 'Error'}: ${err.message}`
+      `[The Kraving Korner API Error] ${req.method} ${req.originalUrl} -> ${status} ${err.name || 'Error'}: ${err.message}`
     );
     if (process.env.NODE_ENV !== 'production' && err.stack) {
       console.error(err.stack);

@@ -29,6 +29,26 @@ const ingredientSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const stepStageSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, 'Stage title is required'],
+      trim: true,
+      maxlength: [80, 'Stage title cannot exceed 80 characters'],
+    },
+    steps: {
+      type: [String],
+      validate: {
+        validator: (arr) =>
+          Array.isArray(arr) && arr.some((step) => typeof step === 'string' && step.trim().length > 0),
+        message: 'Each stage must contain at least one step',
+      },
+    },
+  },
+  { _id: false }
+);
+
 const recipeSchema = new mongoose.Schema(
   {
     title: {
@@ -114,6 +134,10 @@ const recipeSchema = new mongoose.Schema(
         message: 'At least one instruction step is required',
       },
     },
+    stepStages: {
+      type: [stepStageSchema],
+      default: [],
+    },
     likes: {
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
       default: [],
@@ -142,6 +166,24 @@ recipeSchema.pre('validate', function (next) {
   } else {
     this.ingredientCount = 0;
     this.isFiveIngredients = false;
+  }
+
+  if (Array.isArray(this.stepStages) && this.stepStages.length > 0) {
+    this.stepStages = this.stepStages
+      .map((stage) => ({
+        title: String(stage?.title || '').trim(),
+        steps: Array.isArray(stage?.steps)
+          ? stage.steps.map((step) => String(step || '').trim()).filter(Boolean)
+          : [],
+      }))
+      .filter((stage) => stage.title || stage.steps.length > 0);
+
+    if (this.stepStages.length > 0) {
+      // Auto-sync flat instructions array for backward compatibility & search
+      this.instructions = this.stepStages.flatMap((stage) => stage.steps);
+    }
+  } else {
+    this.stepStages = [];
   }
 
   if (Array.isArray(this.instructions)) {

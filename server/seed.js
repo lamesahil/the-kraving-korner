@@ -14,7 +14,7 @@ async function seedDatabase() {
   }
 
   await connectDB();
-  console.log('Connected to MongoDB. Seeding The Kitchen Korner recipes...');
+  console.log('Connected to MongoDB. Seeding The Kraving Korner recipes...');
 
   await Recipe.deleteMany({});
   const inserted = await Recipe.create(SAMPLE_RECIPES);
