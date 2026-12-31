@@ -35,6 +35,7 @@ const EMPTY_FORM = {
   status: 'published',
   prepTime: '20 mins',
   servings: '2 servings',
+  servingLabel: '',
   withoutOnionGarlic: false,
   featured: false,
   mainImage: '',
@@ -144,8 +145,9 @@ export default function AdminPage() {
       description: recipe.description || '',
       cuisine: recipe.cuisine || 'American',
       status: recipe.status === 'draft' ? 'draft' : 'published',
-      prepTime: recipe.prepTime || '25 mins',
+      prepTime: recipe.prepTime || '',
       servings: recipe.servings || '2 servings',
+      servingLabel: recipe.servingLabel || '',
       withoutOnionGarlic: Boolean(recipe.withoutOnionGarlic),
       featured: Boolean(recipe.featured),
       mainImage: recipe.mainImage || '',
@@ -511,10 +513,10 @@ export default function AdminPage() {
 
     if (!title) return fail('Dish Title is required.');
     if (!description) return fail('Short Description is required.');
-    if (!mainImage) {
-      return fail('Main Dish Image is required — upload a photo or paste an image URL.');
+    if (form.status === 'published' && !mainImage) {
+      return fail('Main Dish Image is required to publish — upload a photo, paste a URL, or save as Draft.');
     }
-    if (!isValidHttpUrl(mainImage)) {
+    if (mainImage && !isValidHttpUrl(mainImage)) {
       return fail('Main Dish Image must be a valid URL starting with https:// or http://.');
     }
 
@@ -594,8 +596,9 @@ export default function AdminPage() {
       description,
       cuisine: form.cuisine,
       status: form.status === 'draft' ? 'draft' : 'published',
-      prepTime: form.prepTime.trim() || '25 mins',
+      prepTime: form.prepTime.trim(),
       servings: form.servings.trim() || '2 servings',
+      servingLabel: (form.servingLabel || '').trim(),
       withoutOnionGarlic: Boolean(form.withoutOnionGarlic),
       featured: Boolean(form.featured),
       mainImage,
@@ -807,7 +810,7 @@ export default function AdminPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-[11px] uppercase tracking-[0.14em] mb-1.5">
                   Cuisine *
@@ -832,7 +835,7 @@ export default function AdminPage() {
                   type="text"
                   value={form.prepTime}
                   onChange={(e) => setForm({ ...form, prepTime: e.target.value })}
-                  placeholder="20 mins"
+                  placeholder="e.g. 20 mins"
                   className="w-full px-3 py-2 text-sm border border-[#111111] bg-white focus:outline-none"
                 />
               </div>
@@ -845,6 +848,19 @@ export default function AdminPage() {
                   value={form.servings}
                   onChange={(e) => setForm({ ...form, servings: e.target.value })}
                   placeholder="2 servings"
+                  className="w-full px-3 py-2 text-sm border border-[#111111] bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-[0.14em] mb-1.5">
+                  Serving / Yield Label
+                </label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={form.servingLabel}
+                  onChange={(e) => setForm({ ...form, servingLabel: e.target.value })}
+                  placeholder="approx 1.6 kg / 260 mini cookies"
                   className="w-full px-3 py-2 text-sm border border-[#111111] bg-white focus:outline-none"
                 />
               </div>
@@ -906,7 +922,7 @@ export default function AdminPage() {
             <div className="border border-[#111111] p-4 bg-white space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-[11px] uppercase tracking-[0.14em]">
-                  Main Finished Dish Image *
+                  Main Finished Dish Image {form.status === 'published' ? '*' : '(Optional for Draft)'}
                 </label>
                 <span className="text-[10px] uppercase tracking-[0.12em] text-[#666666]">
                   {cloudinaryReady === false
@@ -918,7 +934,6 @@ export default function AdminPage() {
               <div className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="url"
-                  required
                   value={form.mainImage}
                   onChange={(e) =>
                     setForm({ ...form, mainImage: e.target.value, mainImagePublicId: '' })
@@ -1359,11 +1374,17 @@ export default function AdminPage() {
                     editingId === r._id ? 'bg-white' : ''
                   }`}
                 >
-                  <img
-                    src={r.mainImage}
-                    alt={r.title}
-                    className="w-16 h-16 object-cover border border-[#111111] shrink-0 bg-[#EFECE6]"
-                  />
+                  {r.mainImage ? (
+                    <img
+                      src={r.mainImage}
+                      alt={r.title}
+                      className="w-16 h-16 object-cover border border-[#111111] shrink-0 bg-[#EFECE6]"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 border border-[#111111] shrink-0 bg-[#EFECE6] flex items-center justify-center font-mono text-[9px] uppercase tracking-[0.1em] text-[#666666] text-center p-1">
+                      No Photo
+                    </div>
+                  )}
 
                   <div className="flex-1 min-w-0">
                     <h3 className="font-pixel text-xs leading-snug truncate">{r.title}</h3>

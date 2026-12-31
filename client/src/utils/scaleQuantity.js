@@ -122,6 +122,14 @@ export function scaleQuantity(rawQuantity, factor = 1) {
   const scaledValue = parsed.value * factor;
   let rest = parsed.rest;
 
+  // Also scale secondary dual quantities inside parentheses, e.g. "78 g (5 tbsp)", "4 g (¾ tsp)", "1.5 g (⅓ tsp)"
+  rest = rest.replace(/\(([^()]+)\)/g, (fullMatch, inner) => {
+    const trimmedInner = String(inner || '').trim();
+    if (!trimmedInner) return fullMatch;
+    const scaledInner = scaleQuantity(trimmedInner, factor);
+    return `(${scaledInner})`;
+  });
+
   // Simple singular/plural adjustment for common "serving" label
   if (scaledValue > 1 && /^\s+serving\b/i.test(rest)) {
     rest = rest.replace(/\bserving\b/i, 'servings');

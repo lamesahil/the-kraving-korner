@@ -321,6 +321,11 @@ export default function RecipeDetailPage() {
           <div>
             <h1 className="font-pixel text-3xl sm:text-4xl lg:text-[44px] leading-[1.08] text-[#111111] uppercase break-words">
               {recipe.title}
+              {recipe.servingLabel && (
+                <span className="font-mono text-sm sm:text-base font-normal normal-case tracking-normal text-[#666666] ml-2 inline-block align-baseline">
+                  ({recipe.servingLabel})
+                </span>
+              )}
             </h1>
 
             <p className="mt-6 text-base text-[#666666] leading-relaxed">{recipe.description}</p>
@@ -389,7 +394,7 @@ export default function RecipeDetailPage() {
                 Prep Time
               </span>
               <span className="mt-1 block text-sm font-medium text-[#111111]">
-                {recipe.prepTime || '25 mins'}
+                {recipe.prepTime || '—'}
               </span>
             </div>
             <div>
@@ -450,35 +455,69 @@ export default function RecipeDetailPage() {
             </div>
           </div>
 
-          <div className="print-ingredient-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-5 gap-y-7">
-            {ingredients.map((item, idx) => (
-              <div key={`${item.name}-${idx}`} className="flex flex-col items-center text-center">
-                <div className="print-ingredient-img w-full aspect-square max-w-[132px] border border-[#111111] bg-[#FFFFFF] overflow-hidden flex items-center justify-center">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center gap-1.5 p-3 text-[#666666]">
-                      <Utensils className="w-5 h-5 stroke-[1.5]" />
-                      <span className="font-pixel text-[10px] uppercase tracking-wider">
-                        PANTRY
-                      </span>
+          {(() => {
+            const photoIngredients = ingredients.filter(
+              (item) => item && typeof item.image === 'string' && item.image.trim()
+            );
+            const textOnlyIngredients = ingredients.filter(
+              (item) => !(item && typeof item.image === 'string' && item.image.trim())
+            );
+            const showMixed = photoIngredients.length > 0 && textOnlyIngredients.length > 0;
+
+            return (
+              <div className="space-y-6">
+                {photoIngredients.length > 0 && (
+                  <div className="print-ingredient-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-5 gap-y-7">
+                    {photoIngredients.map((item, idx) => (
+                      <div key={`${item.name}-img-${idx}`} className="flex flex-col items-center text-center">
+                        <div className="print-ingredient-img w-full aspect-square max-w-[132px] border border-[#111111] bg-[#FFFFFF] overflow-hidden flex items-center justify-center">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <p className="mt-2.5 text-xs sm:text-sm font-medium text-[#111111] leading-snug">
+                          <span className="font-semibold">
+                            {scaleQuantity(item.quantity, scaleFactor)}
+                          </span>{' '}
+                          {item.name}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {textOnlyIngredients.length > 0 && (
+                  <div className="border border-[#111111] bg-white">
+                    <div className="grid grid-cols-12 border-b border-[#111111] bg-[#EFECE6] font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111]">
+                      <div className="col-span-7 px-3.5 py-2 border-r border-[#111111]">
+                        {showMixed ? 'Pantry / Additional Ingredient' : 'Ingredient'}
+                      </div>
+                      <div className="col-span-5 px-3.5 py-2">Quantity</div>
                     </div>
-                  )}
-                </div>
-                <p className="mt-2.5 text-xs sm:text-sm font-medium text-[#111111] leading-snug">
-                  <span className="font-semibold">
-                    {scaleQuantity(item.quantity, scaleFactor)}
-                  </span>{' '}
-                  {item.name}
-                </p>
+                    <div className="divide-y divide-[#111111]/25">
+                      {textOnlyIngredients.map((item, idx) => (
+                        <div
+                          key={`${item.name}-txt-${idx}`}
+                          className="grid grid-cols-12 items-baseline text-sm"
+                        >
+                          <div className="col-span-7 px-3.5 py-2.5 border-r border-[#111111]/20 text-[#111111] break-words">
+                            {item.name}
+                          </div>
+                          <div className="col-span-5 px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium text-[#111111] tabular-nums break-words">
+                            {scaleQuantity(item.quantity, scaleFactor)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </div>
       </section>
 
@@ -486,12 +525,21 @@ export default function RecipeDetailPage() {
       <section className="print-two-col grid grid-cols-1 lg:grid-cols-12 border-b border-[#111111]">
         {/* Left Column: High-Res Square Photo of Finished Plated Dish */}
         <div className="lg:col-span-5 py-8 sm:py-10 lg:pr-10 lg:border-r border-[#111111]">
-          <div className="print-main-photo border border-[#111111] bg-[#EFECE6] aspect-square w-full overflow-hidden">
-            <img
-              src={recipe.mainImage}
-              alt={`${recipe.title} plated dish`}
-              className="w-full h-full object-cover"
-            />
+          <div className="print-main-photo border border-[#111111] bg-[#EFECE6] aspect-square w-full overflow-hidden flex items-center justify-center">
+            {recipe.mainImage ? (
+              <img
+                src={recipe.mainImage}
+                alt={`${recipe.title} plated dish`}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 p-6 text-[#666666]">
+                <Utensils className="w-7 h-7 stroke-[1.5]" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em]">
+                  Draft — Photo Pending
+                </span>
+              </div>
+            )}
           </div>
           <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-[#666666]">
             FIG. 01 — {recipe.title}

@@ -14,7 +14,17 @@ describe('scaleQuantity utility', () => {
     expect(scaleQuantity('3/4 cup', 2)).toBe('1 1/2 cup');
     expect(scaleQuantity('1 1/2 cups', 2)).toBe('3 cups');
     expect(scaleQuantity('½ tsp', 4)).toBe('2 tsp');
+    expect(scaleQuantity('¾ tsp', 2)).toBe('1 1/2 tsp');
     expect(scaleQuantity('1-2 Tbsp', 2)).toBe('2-4 Tbsp');
+  });
+
+  it('scales dual quantities in parentheses including Unicode fractions without mangling text', () => {
+    expect(scaleQuantity('78 g (5 tbsp)', 2)).toBe('156 g (10 tbsp)');
+    expect(scaleQuantity('8 g (1 tbsp)', 2)).toBe('16 g (2 tbsp)');
+    expect(scaleQuantity('4 g (¾ tsp)', 2)).toBe('8 g (1 1/2 tsp)');
+    expect(scaleQuantity('1.5 g (⅓ tsp)', 2)).toBe('3 g (2/3 tsp)');
+    expect(scaleQuantity('1.5 g (⅓ tsp)', 3)).toBe('4 1/2 g (1 tsp)');
+    expect(scaleQuantity('78 g (approx)', 2)).toBe('156 g (approx)');
   });
 
   it('leaves non-numeric quantities untouched', () => {

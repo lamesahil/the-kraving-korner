@@ -778,4 +778,55 @@ describe('The Kraving Korner API (isolated in-memory mock layer)', () => {
     expect(flattenRes.body.recipe.stepStages).toEqual([]);
     expect(flattenRes.body.recipe.instructions).toEqual(['Simple combined step.']);
   });
+
+  it('supports servingLabel, text-only ingredients, and draft recipes without mainImage (required on publish)', async () => {
+    // Publishing without mainImage is rejected with 400
+    const pubNoImg = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          status: 'published',
+          mainImage: '',
+          servingLabel: 'approx 1.6 kg / 260 mini cookies',
+        })
+      );
+    expect(pubNoImg.status).toBe(400);
+
+    // Draft without mainImage and with text-only ingredients succeeds
+    const draftRes = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          title: 'Eggless Mini Choco Chip Cookies',
+          status: 'draft',
+          mainImage: '',
+          prepTime: '',
+          servings: '260',
+          servingLabel: 'approx 1.6 kg / 260 mini cookies',
+          ingredients: [
+            { name: 'Butter', quantity: '275 g', image: '', imagePublicId: '' },
+            { name: 'Vanilla essence', quantity: '¾ tsp', image: '', imagePublicId: '' },
+          ],
+          instructions: ['Mix.', 'Bake.'],
+        })
+      );
+    expect(draftRes.status).toBe(201);
+    const id = draftRes.body.recipe._id;
+    expect(draftRes.body.recipe.servingLabel).toBe('approx 1.6 kg / 260 mini cookies');
+    expect(draftRes.body.recipe.mainImage).toBe('');
+    expect(draftRes.body.recipe.ingredients[1].quantity).toBe('¾ tsp');
+
+    // Public list does not leak the draft
+    const pubList = await request(app).get('/api/recipes?includeDrafts=true');
+    expect(pubList.body.items.some((r) => r._id === id)).toBe(false);
+
+    // Attempting to publish draft while mainImage is still empty returns 400
+    const badPublish = await request(app)
+      .patch(`/api/recipes/${id}`)
+      .set('Cookie', adminCookie)
+      .send({ status: 'published' });
+    expect(badPublish.status).toBe(400);
+  });
 });

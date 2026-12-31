@@ -90,6 +90,12 @@ const recipeSchema = new mongoose.Schema(
       default: '2 servings',
       trim: true,
     },
+    servingLabel: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [80, 'Serving label cannot exceed 80 characters'],
+    },
     withoutOnionGarlic: {
       type: Boolean,
       default: false,
@@ -111,8 +117,17 @@ const recipeSchema = new mongoose.Schema(
     },
     mainImage: {
       type: String,
-      required: [true, 'Main finished dish image is required'],
+      default: '',
       trim: true,
+      validate: {
+        validator(val) {
+          if (this.status === 'published') {
+            return typeof val === 'string' && val.trim().length > 0;
+          }
+          return true;
+        },
+        message: 'Main finished dish image is required to publish a recipe',
+      },
     },
     mainImagePublicId: {
       type: String,

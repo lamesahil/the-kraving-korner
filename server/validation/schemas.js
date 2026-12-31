@@ -83,11 +83,17 @@ const createRecipeSchema = z
     status: z
       .enum(RECIPE_STATUSES, { error: 'Status must be draft or published.' })
       .default('published'),
-    prepTime: z.string().trim().max(60, 'Prep time is too long.').optional().default('25 mins'),
+    prepTime: z.string().trim().max(60, 'Prep time is too long.').optional().default(''),
     servings: z.string().trim().max(60, 'Servings text is too long.').optional().default('2 servings'),
+    servingLabel: z
+      .string()
+      .trim()
+      .max(80, 'Serving label cannot exceed 80 characters.')
+      .optional()
+      .default(''),
     withoutOnionGarlic: z.boolean().optional().default(false),
     featured: z.boolean().optional().default(false),
-    mainImage: httpUrlSchema,
+    mainImage: optionalHttpUrlSchema.optional().default(''),
     mainImagePublicId: publicIdSchema,
     ingredients: z
       .array(ingredientInputSchema)
@@ -97,6 +103,13 @@ const createRecipeSchema = z
     stepStages: z.array(stepStageInputSchema).max(12, 'Cannot exceed 12 stages.').optional(),
   })
   .superRefine((data, ctx) => {
+    if (data.status === 'published' && (!data.mainImage || !data.mainImage.trim())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['mainImage'],
+        message: 'Main finished dish image is required to publish a recipe.',
+      });
+    }
     const hasStages = Array.isArray(data.stepStages) && data.stepStages.length > 0;
     const hasFlat = Array.isArray(data.instructions) && data.instructions.length > 0;
     if (!hasStages && !hasFlat) {
@@ -117,9 +130,10 @@ const updateRecipeSchema = z
     status: z.enum(RECIPE_STATUSES, { error: 'Status must be draft or published.' }).optional(),
     prepTime: z.string().trim().max(60).optional(),
     servings: z.string().trim().max(60).optional(),
+    servingLabel: z.string().trim().max(80, 'Serving label cannot exceed 80 characters.').optional(),
     withoutOnionGarlic: z.boolean().optional(),
     featured: z.boolean().optional(),
-    mainImage: httpUrlSchema.optional(),
+    mainImage: optionalHttpUrlSchema.optional(),
     mainImagePublicId: z.string().trim().max(240).optional(),
     ingredients: z.array(ingredientInputSchema).min(1).max(50).optional(),
     instructions: z.array(instructionStepSchema).max(50).optional(),

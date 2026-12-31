@@ -406,11 +406,12 @@ router.post('/', requireAdmin, ensureDB, async (req, res, next) => {
       description: data.description,
       cuisine: data.cuisine,
       status: data.status,
-      prepTime: data.prepTime || '25 mins',
+      prepTime: data.prepTime || '',
       servings: data.servings || '2 servings',
+      servingLabel: data.servingLabel || '',
       withoutOnionGarlic: data.withoutOnionGarlic,
       featured: data.featured,
-      mainImage: data.mainImage,
+      mainImage: data.mainImage || '',
       mainImagePublicId: data.mainImagePublicId || '',
       ingredients: data.ingredients,
       instructions: normalizedInstructions,
@@ -453,8 +454,9 @@ async function updateRecipeHandler(req, res, next) {
     if (data.description !== undefined) recipe.description = data.description;
     if (data.cuisine !== undefined) recipe.cuisine = data.cuisine;
     if (data.status !== undefined) recipe.status = data.status;
-    if (data.prepTime !== undefined) recipe.prepTime = data.prepTime || '25 mins';
+    if (data.prepTime !== undefined) recipe.prepTime = data.prepTime;
     if (data.servings !== undefined) recipe.servings = data.servings || '2 servings';
+    if (data.servingLabel !== undefined) recipe.servingLabel = data.servingLabel || '';
     if (data.withoutOnionGarlic !== undefined) {
       recipe.withoutOnionGarlic = data.withoutOnionGarlic;
     }
