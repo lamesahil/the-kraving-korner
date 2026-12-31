@@ -321,14 +321,9 @@ export default function RecipeDetailPage() {
           <div>
             <h1 className="font-pixel text-3xl sm:text-4xl lg:text-[44px] leading-[1.08] text-[#111111] uppercase break-words">
               {recipe.title}
-              {recipe.servingLabel && (
-                <span className="font-mono text-sm sm:text-base font-normal normal-case tracking-normal text-[#666666] ml-2 inline-block align-baseline">
-                  ({recipe.servingLabel})
-                </span>
-              )}
             </h1>
 
-            <p className="mt-6 text-base text-[#666666] leading-relaxed">{recipe.description}</p>
+            <p className="mt-4 sm:mt-5 text-base text-[#666666] leading-relaxed">{recipe.description}</p>
 
             {/* Hairline-Bordered Like & Print Actions */}
             <div className="no-print mt-6 space-y-3">
