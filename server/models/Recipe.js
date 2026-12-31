@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const CUISINES = ['American', 'Mexican', 'French', 'Indian', 'Italian', 'Other'];
+const CUISINES = ['American', 'Mexican', 'French', 'Indian', 'Italian', 'Korean', 'Other'];
 const RECIPE_STATUSES = ['draft', 'published'];
 
 const ingredientSchema = new mongoose.Schema(

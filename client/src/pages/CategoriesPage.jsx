@@ -8,6 +8,7 @@ const CUISINES = [
   { name: 'French', blurb: 'Brown butter technique, bistro staples, and quiet precision.' },
   { name: 'Indian', blurb: 'Toasted whole spices, crisp flatbreads, and aromatic herbs.' },
   { name: 'Italian', blurb: 'Al dente pasta emulsions, ripe tomatoes, and olive oil.' },
+  { name: 'Korean', blurb: 'Crispy glazes, bold chilli sauces, garlic, and sesame finishes.' },
   { name: 'Other', blurb: 'Cross-kitchen experiments and seasonal pantry favorites.' },
 ];
 

@@ -871,4 +871,25 @@ describe('The Kraving Korner API (isolated in-memory mock layer)', () => {
     expect(groupedRes.body.recipe.ingredients[2].group).toBe('For the sauce');
     expect(groupedRes.body.recipe.ingredients[2].quantity).toBe('¼–½ cup');
   });
+
+  it('accepts Korean cuisine in validation and GET /api/recipes?cuisine=Korean filtering', async () => {
+    const createRes = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          title: 'Korean Style Oyster Mushrooms',
+          cuisine: 'Korean',
+          status: 'published',
+        })
+      );
+    expect(createRes.status).toBe(201);
+    expect(createRes.body.recipe.cuisine).toBe('Korean');
+
+    const filterRes = await request(app).get('/api/recipes?cuisine=Korean');
+    expect(filterRes.status).toBe(200);
+    expect(filterRes.body.total).toBe(1);
+    expect(filterRes.body.items[0].cuisine).toBe('Korean');
+    expect(filterRes.body.items[0].title).toBe('Korean Style Oyster Mushrooms');
+  });
 });
