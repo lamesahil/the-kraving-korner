@@ -192,6 +192,15 @@
     aspect-ratio: 1 / 1 !important;
   }
 
+  .print-ingredient-table {
+    border: 1px solid #000000 !important;
+  }
+
+  .print-ingredient-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .print-main-photo {
     max-width: 220px !important;
     aspect-ratio: 1 / 1 !important;

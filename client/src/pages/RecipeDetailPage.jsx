@@ -462,7 +462,6 @@ export default function RecipeDetailPage() {
             const textOnlyIngredients = ingredients.filter(
               (item) => !(item && typeof item.image === 'string' && item.image.trim())
             );
-            const showMixed = photoIngredients.length > 0 && textOnlyIngredients.length > 0;
 
             return (
               <div className="space-y-6">
@@ -491,23 +490,21 @@ export default function RecipeDetailPage() {
                 )}
 
                 {textOnlyIngredients.length > 0 && (
-                  <div className="border border-[#111111] bg-white">
-                    <div className="grid grid-cols-12 border-b border-[#111111] bg-[#EFECE6] font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111]">
-                      <div className="col-span-7 px-3.5 py-2 border-r border-[#111111]">
-                        {showMixed ? 'Pantry / Additional Ingredient' : 'Ingredient'}
-                      </div>
-                      <div className="col-span-5 px-3.5 py-2">Quantity</div>
+                  <div className="print-ingredient-table border border-[#111111] bg-white">
+                    <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] border-b border-[#111111] bg-[#EFECE6] font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111]">
+                      <div className="px-3.5 py-2 border-r border-[#111111]">Ingredient</div>
+                      <div className="px-3.5 py-2">Quantity</div>
                     </div>
-                    <div className="divide-y divide-[#111111]/25">
+                    <div className="divide-y divide-[#111111]/30">
                       {textOnlyIngredients.map((item, idx) => (
                         <div
                           key={`${item.name}-txt-${idx}`}
-                          className="grid grid-cols-12 items-baseline text-sm"
+                          className="print-ingredient-row grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-baseline text-sm"
                         >
-                          <div className="col-span-7 px-3.5 py-2.5 border-r border-[#111111]/20 text-[#111111] break-words">
+                          <div className="px-3.5 py-2.5 border-r border-[#111111]/30 text-[#111111] break-words">
                             {item.name}
                           </div>
-                          <div className="col-span-5 px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium text-[#111111] tabular-nums break-words">
+                          <div className="px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium text-[#111111] tabular-nums break-words">
                             {scaleQuantity(item.quantity, scaleFactor)}
                           </div>
                         </div>
