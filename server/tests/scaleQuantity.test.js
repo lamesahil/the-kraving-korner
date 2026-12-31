@@ -29,6 +29,11 @@ describe('scaleQuantity utility', () => {
     expect(scaleQuantity('½–1 tsp', 2)).toBe('1–2 tsp');
     expect(scaleQuantity('¼–½ cup', 2)).toBe('1/2–1 cup');
     expect(scaleQuantity('¼–½ cup', 4)).toBe('1–2 cup');
+    expect(scaleQuantity('1½ tbsp', 2)).toBe('3 tbsp');
+    expect(scaleQuantity('1½ tbsp', 4)).toBe('6 tbsp');
+    expect(scaleQuantity('about ½ cup', 2)).toBe('about 1 cup');
+    expect(scaleQuantity('about ½ cup', 4)).toBe('about 2 cup');
+    expect(scaleQuantity('for deep frying', 4)).toBe('for deep frying');
     expect(scaleQuantity('to taste', 4)).toBe('to taste');
   });
 

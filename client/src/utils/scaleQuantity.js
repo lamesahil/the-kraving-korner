@@ -105,6 +105,14 @@ export function scaleQuantity(rawQuantity, factor = 1) {
   const text = String(rawQuantity).trim();
   if (!text || factor === 1) return text;
 
+  // Support optional qualifier word prefix before a quantity, e.g. "about ½ cup", "approx. 200 g"
+  const prefixMatch = text.match(/^((?:about|approx\.?|roughly|around|~)\s+)(.+)$/i);
+  if (prefixMatch) {
+    const [, prefix, remainder] = prefixMatch;
+    const scaledRemainder = scaleQuantity(remainder, factor);
+    return scaledRemainder === remainder ? text : `${prefix}${scaledRemainder}`;
+  }
+
   // Handle numeric/fraction ranges including Unicode fractions & en-dashes:
   // e.g. "1-2 Tbsp", "½–1 tsp", "¼–½ cup"
   const rangeSepMatch = text.match(/^(.*?)\s*([-–])\s*(.+)$/);
