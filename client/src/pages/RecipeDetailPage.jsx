@@ -491,19 +491,32 @@ export default function RecipeDetailPage() {
                       <div className="px-3.5 py-2">Quantity</div>
                     </div>
                     <div className="divide-y divide-[#111111]/30">
-                      {textOnlyIngredients.map((item, idx) => (
-                        <div
-                          key={`${item.name}-txt-${idx}`}
-                          className="print-ingredient-row grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-baseline text-sm"
-                        >
-                          <div className="px-3.5 py-2.5 border-r border-[#111111]/30 text-[#111111] break-words">
-                            {item.name}
+                      {textOnlyIngredients.map((item, idx) => {
+                        const groupLabel = typeof item.group === 'string' ? item.group.trim() : '';
+                        const prevGroupLabel =
+                          idx > 0 && typeof textOnlyIngredients[idx - 1]?.group === 'string'
+                            ? textOnlyIngredients[idx - 1].group.trim()
+                            : '';
+                        const showGroupHeader = Boolean(groupLabel) && groupLabel !== prevGroupLabel;
+
+                        return (
+                          <div key={`${item.name}-txt-${idx}`} className="print-ingredient-row">
+                            {showGroupHeader && (
+                              <div className="px-3.5 py-2 bg-[#F8F8F6] border-b border-[#111111]/30 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] italic text-[#666666]">
+                                {groupLabel}
+                              </div>
+                            )}
+                            <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-baseline text-sm">
+                              <div className="px-3.5 py-2.5 border-r border-[#111111]/30 text-[#111111] break-words">
+                                {item.name}
+                              </div>
+                              <div className="px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium text-[#111111] tabular-nums break-words">
+                                {scaleQuantity(item.quantity, scaleFactor)}
+                              </div>
+                            </div>
                           </div>
-                          <div className="px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium text-[#111111] tabular-nums break-words">
-                            {scaleQuantity(item.quantity, scaleFactor)}
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

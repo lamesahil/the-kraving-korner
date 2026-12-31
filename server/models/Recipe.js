@@ -15,6 +15,12 @@ const ingredientSchema = new mongoose.Schema(
       required: [true, 'Ingredient quantity is required'],
       trim: true,
     },
+    group: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [60, 'Ingredient group cannot exceed 60 characters'],
+    },
     image: {
       type: String,
       default: '',

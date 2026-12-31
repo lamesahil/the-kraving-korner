@@ -105,12 +105,18 @@ export function scaleQuantity(rawQuantity, factor = 1) {
   const text = String(rawQuantity).trim();
   if (!text || factor === 1) return text;
 
-  // Handle numeric ranges like "1-2 Tbsp"
-  const rangeMatch = text.match(/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)(.*)$/);
-  if (rangeMatch) {
-    const low = formatNumber(Number(rangeMatch[1]) * factor);
-    const high = formatNumber(Number(rangeMatch[2]) * factor);
-    return `${low}-${high}${rangeMatch[3]}`;
+  // Handle numeric/fraction ranges including Unicode fractions & en-dashes:
+  // e.g. "1-2 Tbsp", "½–1 tsp", "¼–½ cup"
+  const rangeSepMatch = text.match(/^(.*?)\s*([-–])\s*(.+)$/);
+  if (rangeSepMatch) {
+    const [, rawLow, sep, rawHighWithUnit] = rangeSepMatch;
+    const lowParsed = parseLeadingAmount(rawLow.trim());
+    const highParsed = parseLeadingAmount(rawHighWithUnit.trim());
+    if (lowParsed && lowParsed.rest.trim() === '' && highParsed) {
+      const low = formatNumber(lowParsed.value * factor);
+      const high = formatNumber(highParsed.value * factor);
+      return `${low}${sep}${high}${highParsed.rest}`;
+    }
   }
 
   const parsed = parseLeadingAmount(text);

@@ -829,4 +829,46 @@ describe('The Kraving Korner API (isolated in-memory mock layer)', () => {
       .send({ status: 'published' });
     expect(badPublish.status).toBe(400);
   });
+
+  it('supports optional ingredient group headers and validates max length', async () => {
+    const tooLongGroup = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          status: 'draft',
+          mainImage: '',
+          ingredients: [
+            { name: 'Basil', quantity: '25 g', group: 'x'.repeat(61), image: '', imagePublicId: '' },
+          ],
+        })
+      );
+    expect(tooLongGroup.status).toBe(400);
+
+    const groupedRes = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          title: 'Farfalle al Pesto',
+          status: 'draft',
+          mainImage: '',
+          prepTime: '',
+          servings: '2',
+          servingLabel: 'serves 2',
+          cuisine: 'Italian',
+          ingredients: [
+            { name: 'Farfalle pasta', quantity: '180 g', group: '', image: '', imagePublicId: '' },
+            { name: 'Basil leaves', quantity: '25 g (1 packed cup)', group: 'For the pesto', image: '', imagePublicId: '' },
+            { name: 'Pasta water', quantity: '¼–½ cup', group: 'For the sauce', image: '', imagePublicId: '' },
+          ],
+          instructions: ['Boil pasta.', 'Toss with pesto.'],
+        })
+      );
+    expect(groupedRes.status).toBe(201);
+    expect(groupedRes.body.recipe.ingredients[0].group).toBe('');
+    expect(groupedRes.body.recipe.ingredients[1].group).toBe('For the pesto');
+    expect(groupedRes.body.recipe.ingredients[2].group).toBe('For the sauce');
+    expect(groupedRes.body.recipe.ingredients[2].quantity).toBe('¼–½ cup');
+  });
 });

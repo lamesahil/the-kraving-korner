@@ -41,8 +41,8 @@ const EMPTY_FORM = {
   mainImage: '',
   mainImagePublicId: '',
   ingredients: [
-    { name: '', quantity: '', image: '', imagePublicId: '' },
-    { name: '', quantity: '', image: '', imagePublicId: '' },
+    { name: '', quantity: '', group: '', image: '', imagePublicId: '' },
+    { name: '', quantity: '', group: '', image: '', imagePublicId: '' },
   ],
   instructions: ['', ''],
   stepStages: [{ title: '', steps: [''] }],
@@ -157,10 +157,11 @@ export default function AdminPage() {
           ? recipe.ingredients.map((i) => ({
               name: i.name || '',
               quantity: i.quantity || '',
+              group: i.group || '',
               image: i.image || '',
               imagePublicId: i.imagePublicId || '',
             }))
-          : [{ name: '', quantity: '', image: '', imagePublicId: '' }],
+          : [{ name: '', quantity: '', group: '', image: '', imagePublicId: '' }],
       instructions:
         Array.isArray(recipe.instructions) && recipe.instructions.length > 0
           ? [...recipe.instructions]
@@ -322,7 +323,10 @@ export default function AdminPage() {
   const addIngredient = () => {
     setForm((prev) => ({
       ...prev,
-      ingredients: [...prev.ingredients, { name: '', quantity: '', image: '', imagePublicId: '' }],
+      ingredients: [
+        ...prev.ingredients,
+        { name: '', quantity: '', group: '', image: '', imagePublicId: '' },
+      ],
     }));
   };
 
@@ -332,7 +336,7 @@ export default function AdminPage() {
       ingredients:
         prev.ingredients.length > 1
           ? prev.ingredients.filter((_, i) => i !== idx)
-          : [{ name: '', quantity: '', image: '', imagePublicId: '' }],
+          : [{ name: '', quantity: '', group: '', image: '', imagePublicId: '' }],
     }));
   };
 
@@ -526,6 +530,7 @@ export default function AdminPage() {
       const row = form.ingredients[idx];
       const name = String(row.name || '').trim();
       const quantity = String(row.quantity || '').trim();
+      const group = String(row.group || '').trim();
       const image = String(row.image || '').trim();
       const imagePublicId = image ? String(row.imagePublicId || '').trim() : '';
 
@@ -535,12 +540,15 @@ export default function AdminPage() {
           `Ingredient #${idx + 1} needs both a quantity and a name (or click the trash icon to remove it).`
         );
       }
+      if (group.length > 60) {
+        return fail(`Ingredient #${idx + 1} group name cannot exceed 60 characters.`);
+      }
       if (image && !isValidHttpUrl(image)) {
         return fail(
           `Ingredient #${idx + 1} image URL must start with https:// or http:// (or leave it blank).`
         );
       }
-      cleanedIngredients.push({ name, quantity, image, imagePublicId });
+      cleanedIngredients.push({ name, quantity, group, image, imagePublicId });
     }
 
     if (cleanedIngredients.length === 0) {
@@ -1017,58 +1025,69 @@ export default function AdminPage() {
                 {form.ingredients.map((ing, idx) => (
                   <div
                     key={idx}
-                    className="border border-[#111111] bg-white p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
+                    className="border border-[#111111] bg-white p-3 space-y-2"
                   >
-                    <input
-                      type="text"
-                      value={ing.quantity}
-                      onChange={(e) => updateIngredient(idx, 'quantity', e.target.value)}
-                      placeholder="Qty (e.g. 1 Tbsp)"
-                      className="sm:col-span-3 px-2.5 py-1.5 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={ing.name}
-                      onChange={(e) => updateIngredient(idx, 'name', e.target.value)}
-                      placeholder="Ingredient name (e.g. white miso)"
-                      className="sm:col-span-4 px-2.5 py-1.5 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
-                    />
-                    <input
-                      type="url"
-                      value={ing.image}
-                      onChange={(e) => updateIngredient(idx, 'image', e.target.value)}
-                      placeholder="Optional image URL"
-                      className="sm:col-span-3 px-2.5 py-1.5 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
-                    />
-                    <div className="sm:col-span-2 flex items-center justify-end gap-1.5">
-                      <label
-                        title="Upload ingredient photo"
-                        className={`inline-flex items-center justify-center w-8 h-8 border border-[#111111] cursor-pointer hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors ${
-                          uploadingTarget === `ing-${idx}` ? 'opacity-60 pointer-events-none' : ''
-                        }`}
-                      >
-                        {uploadingTarget === `ing-${idx}` ? (
-                          <span className="font-mono text-[9px]">...</span>
-                        ) : (
-                          <Upload className="w-3.5 h-3.5" />
-                        )}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          disabled={uploadingTarget === `ing-${idx}`}
-                          onChange={(e) => handleIngredientImageUpload(idx, e)}
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => removeIngredient(idx)}
-                        title="Remove ingredient"
-                        className="inline-flex items-center justify-center w-8 h-8 border border-[#111111] hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                      <input
+                        type="text"
+                        value={ing.quantity}
+                        onChange={(e) => updateIngredient(idx, 'quantity', e.target.value)}
+                        placeholder="Qty (e.g. 1 Tbsp)"
+                        className="sm:col-span-3 px-2.5 py-1.5 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={ing.name}
+                        onChange={(e) => updateIngredient(idx, 'name', e.target.value)}
+                        placeholder="Ingredient name (e.g. Basil leaves)"
+                        className="sm:col-span-4 px-2.5 py-1.5 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
+                      />
+                      <input
+                        type="url"
+                        value={ing.image}
+                        onChange={(e) => updateIngredient(idx, 'image', e.target.value)}
+                        placeholder="Optional image URL"
+                        className="sm:col-span-3 px-2.5 py-1.5 text-xs border border-[#111111] bg-[#F8F8F6] focus:outline-none"
+                      />
+                      <div className="sm:col-span-2 flex items-center justify-end gap-1.5">
+                        <label
+                          title="Upload ingredient photo"
+                          className={`inline-flex items-center justify-center w-8 h-8 border border-[#111111] cursor-pointer hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors ${
+                            uploadingTarget === `ing-${idx}` ? 'opacity-60 pointer-events-none' : ''
+                          }`}
+                        >
+                          {uploadingTarget === `ing-${idx}` ? (
+                            <span className="font-mono text-[9px]">...</span>
+                          ) : (
+                            <Upload className="w-3.5 h-3.5" />
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={uploadingTarget === `ing-${idx}`}
+                            onChange={(e) => handleIngredientImageUpload(idx, e)}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => removeIngredient(idx)}
+                          title="Remove ingredient"
+                          className="inline-flex items-center justify-center w-8 h-8 border border-[#111111] hover:bg-[#111111] hover:text-[#F8F8F6] transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
+                    <input
+                      type="text"
+                      maxLength={60}
+                      value={ing.group || ''}
+                      onChange={(e) => updateIngredient(idx, 'group', e.target.value)}
+                      placeholder="Optional: For the pesto"
+                      aria-label={`Ingredient #${idx + 1} group or section`}
+                      className="w-full px-2.5 py-1 text-[11px] font-mono border border-[#111111]/40 bg-[#F8F8F6] text-[#111111] placeholder:text-[#666666]/80 focus:outline-none focus:border-[#111111]"
+                    />
                   </div>
                 ))}
               </div>

@@ -25,6 +25,11 @@ describe('scaleQuantity utility', () => {
     expect(scaleQuantity('1.5 g (⅓ tsp)', 2)).toBe('3 g (2/3 tsp)');
     expect(scaleQuantity('1.5 g (⅓ tsp)', 3)).toBe('4 1/2 g (1 tsp)');
     expect(scaleQuantity('78 g (approx)', 2)).toBe('156 g (approx)');
+    expect(scaleQuantity('25 g (1 packed cup)', 2)).toBe('50 g (2 packed cup)');
+    expect(scaleQuantity('½–1 tsp', 2)).toBe('1–2 tsp');
+    expect(scaleQuantity('¼–½ cup', 2)).toBe('1/2–1 cup');
+    expect(scaleQuantity('¼–½ cup', 4)).toBe('1–2 cup');
+    expect(scaleQuantity('to taste', 4)).toBe('to taste');
   });
 
   it('leaves non-numeric quantities untouched', () => {

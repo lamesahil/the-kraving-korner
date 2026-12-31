@@ -44,6 +44,12 @@ const ingredientInputSchema = z.object({
     .trim()
     .min(1, 'Ingredient quantity is required.')
     .max(60, 'Ingredient quantity is too long.'),
+  group: z
+    .string()
+    .trim()
+    .max(60, 'Ingredient group cannot exceed 60 characters.')
+    .optional()
+    .default(''),
   image: optionalHttpUrlSchema.optional().default(''),
   imagePublicId: publicIdSchema,
 });
