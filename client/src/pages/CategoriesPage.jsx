@@ -9,6 +9,7 @@ const CUISINES = [
   { name: 'Indian', blurb: 'Toasted whole spices, crisp flatbreads, and aromatic herbs.' },
   { name: 'Italian', blurb: 'Al dente pasta emulsions, ripe tomatoes, and olive oil.' },
   { name: 'Korean', blurb: 'Crispy glazes, bold chilli sauces, garlic, and sesame finishes.' },
+  { name: 'Chinese', blurb: 'Fluffy steamed baos, wok-tossed sauces, chilli oil, and ginger-garlic warmth.' },
   { name: 'Other', blurb: 'Cross-kitchen experiments and seasonal pantry favorites.' },
 ];
 

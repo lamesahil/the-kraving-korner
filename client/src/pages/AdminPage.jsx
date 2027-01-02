@@ -25,7 +25,7 @@ import GoogleAuthButton from '../components/GoogleAuthButton';
 import ConfirmModal from '../components/ConfirmModal';
 import EditorialToast from '../components/EditorialToast';
 
-const CUISINES = ['American', 'Mexican', 'French', 'Indian', 'Italian', 'Korean', 'Other'];
+const CUISINES = ['American', 'Mexican', 'French', 'Indian', 'Italian', 'Korean', 'Chinese', 'Other'];
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB cap (matches server Multer & Vercel Hobby limit)
 
 const EMPTY_FORM = {

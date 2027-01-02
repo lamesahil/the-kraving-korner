@@ -5,7 +5,7 @@ import { fetchRecipes } from '../lib/api';
 import KitchenHero from '../components/KitchenHero';
 import RecipeCard from '../components/RecipeCard';
 
-const CUISINE_OPTIONS = ['All', 'American', 'Mexican', 'French', 'Indian', 'Italian', 'Korean'];
+const CUISINE_OPTIONS = ['All', 'American', 'Mexican', 'French', 'Indian', 'Italian', 'Korean', 'Chinese'];
 const PAGE_LIMIT = 6;
 
 export default function HomePage() {

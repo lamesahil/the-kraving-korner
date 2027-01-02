@@ -892,4 +892,25 @@ describe('The Kraving Korner API (isolated in-memory mock layer)', () => {
     expect(filterRes.body.items[0].cuisine).toBe('Korean');
     expect(filterRes.body.items[0].title).toBe('Korean Style Oyster Mushrooms');
   });
+
+  it('accepts Chinese cuisine in validation and GET /api/recipes?cuisine=Chinese filtering', async () => {
+    const createRes = await request(app)
+      .post('/api/recipes')
+      .set('Cookie', adminCookie)
+      .send(
+        makeSampleRecipePayload({
+          title: 'Spicy Cheesy Mushroom-Paneer Stuffed Bao',
+          cuisine: 'Chinese',
+          status: 'published',
+        })
+      );
+    expect(createRes.status).toBe(201);
+    expect(createRes.body.recipe.cuisine).toBe('Chinese');
+
+    const filterRes = await request(app).get('/api/recipes?cuisine=Chinese');
+    expect(filterRes.status).toBe(200);
+    expect(filterRes.body.total).toBe(1);
+    expect(filterRes.body.items[0].cuisine).toBe('Chinese');
+    expect(filterRes.body.items[0].title).toBe('Spicy Cheesy Mushroom-Paneer Stuffed Bao');
+  });
 });
